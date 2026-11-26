@@ -216,6 +216,76 @@ def trailing_barrier_table(daily_close, window, lam0):
     return table
 
 
+def daily_inputs_table(daily, dividends, windows, lam0):
+    """Daily table for 2.4 and 3.3: close, dividend paid on the ex-date, previous close, dividend-adjusted
+    close-to-close log return, dividend-adjusted overnight gap log(open / previous close), and for each window the
+    trailing standard deviation of returns known at the open (returns up to t-1) and b = sigma * close_{t-1} /
+    sqrt(lam0)."""
+    close = daily["close"]
+    paid = pd.Series(dividends, dtype=float)
+    paid_dates = pd.to_datetime(paid.index)
+    paid.index = paid_dates
+    dividend = paid.reindex(close.index, fill_value=0.0)
+    prev_close = close.shift(1)
+    adjusted_close = (close + dividend) / prev_close
+    log_return = np.log(adjusted_close)
+    adjusted_open = (daily["open"] + dividend) / prev_close
+    gap = np.log(adjusted_open)
+    table = pd.DataFrame({"open": daily["open"], "high": daily["high"], "low": daily["low"], "close": close,
+                          "dividend": dividend, "prev_close": prev_close, "log_return": log_return, "gap": gap})
+    root_lam = np.sqrt(lam0)
+    for window in windows:
+        rolling = log_return.rolling(window).std(ddof=1)
+        known = rolling.shift(1)
+        table[f"sigma_{window}d"] = known
+        table[f"b_{window}d"] = known * prev_close / root_lam
+    table.index.name = "date"
+    return table
+
+
+def session_summary(clean):
+    """One row per usable session from the clean bars: open, high, low, close, mean price, bar and flat-bar
+    counts, t in session-days, and the returns-based variances used in 3.5 (1-minute and 5-minute realised
+    variance, 5-minute bipower variation, Parkinson), all per session in log units."""
+    rows = []
+    for date, bars in clean.groupby("session_date"):
+        opens = bars["open"].to_numpy()
+        highs = bars["high"].to_numpy()
+        lows = bars["low"].to_numpy()
+        closes = bars["close"].to_numpy()
+        path, _ = closes_path(opens, closes)
+        session_high = highs.max()
+        session_low = lows.min()
+        mean_price = closes.mean()
+        flats = bars["quality_flag"] == "flat"
+        n_flat = flats.sum()
+        n_bars = closes.size
+        rv_1 = realized_variance(path, 1)
+        rv_5 = realized_variance(path, 5)
+        bv_5 = bipower_variance(path, 5)
+        park = parkinson_variance(session_high, session_low)
+        open_close = np.log(closes[-1] / opens[0])
+        rows.append({"date": date, "open": opens[0], "high": session_high, "low": session_low,
+                     "close": closes[-1], "mean_price": mean_price, "bars": n_bars, "flat_bars": n_flat,
+                     "t_days": n_bars / FULL_SESSION_BARS, "rv_1min": rv_1, "rv_5min": rv_5, "bv_5min": bv_5,
+                     "parkinson": park, "open_close_return": open_close})
+    table = pd.DataFrame(rows)
+    table = table.set_index("date")
+    return table
+
+
+def jump_day_flags(table, sigma_column, return_multiple, gap_threshold):
+    """Fixed jump-day rule (Part 1, section 8): |close-to-close log return| >= return_multiple * trailing sigma,
+    or |overnight gap| >= gap_threshold. Returns (jump, big_move, big_gap) boolean series."""
+    move = table["log_return"].abs()
+    limit = return_multiple * table[sigma_column]
+    big_move = move >= limit
+    gap_size = table["gap"].abs()
+    big_gap = gap_size >= gap_threshold
+    jump = big_move | big_gap
+    return jump, big_move, big_gap
+
+
 # --------------------------------------------------------------------------------------------------------------
 # Price paths inside a session (2.3)
 # --------------------------------------------------------------------------------------------------------------

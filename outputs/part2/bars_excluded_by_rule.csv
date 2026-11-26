@@ -1,0 +1,8 @@
+,rows
+weekend rows,136808
+holiday rows (NYSE closed),12693
+"missing-session rows (no data, forward-filled)",2040
+outside 09:30-15:59 on session days,231318
+after a 13:00 early close,540
+kept: regular-session bars of usable sessions,93060
+total rows in export,476459
