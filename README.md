@@ -54,7 +54,7 @@ jupyter notebook notebooks/           # or open the notebooks in PyCharm and run
 Run the notebooks in week order: each one reads what the previous ones saved. Every notebook already has its outputs
 saved, so they can be read without running anything.
 
-**Rebuilding.** The code lives in one place, `src/gclib.py`. The notebooks are generated from it by
+**Rebuilding.** The code lives in one place, `src/gclib.py` (the download notebook's code lives in its builder, `tools/nbspec/week03_01_download.py`). The notebooks are generated from it by
 `tools/nbspec/*.py`, then executed with `tools/run_notebook.py`, and `tools/build_report.py` regenerates the report:
 ```bash
 for spec in tools/nbspec/week*.py; do python "$spec"; done

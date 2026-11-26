@@ -61,6 +61,14 @@ md(r'''
 Here every chunk ends on the **first day of the next chunk**, and the session check in section 7 confirms that every session in the sample arrived.
 ''')
 
+md(r'''
+### A note on quiet minutes
+
+`dukascopy-node` also **drops every minute with zero volume** (a "flat") unless it is run with `--flats`. Afterwards a dropped quiet minute and a minute that never arrived look the same, and roadmap §2.4 treats them differently: a flat minute adds no crossings, which is correct, while a missing minute corrupts $t$.
+
+So the minute pulls keep flats (`INCLUDE_FLATS = True`). Rows with volume 0 then appear wherever nothing traded, which can include nights, weekends and holidays. The session check in section 7 counts the bars present and the bars that traded separately, so those rows do not show up as false alarms.
+''')
+
 md("## 1 · Settings")
 
 code(r'''
@@ -92,6 +100,11 @@ MINUTE_TO = "2026-01-01"
 # Daily bars start early enough to warm up the 10, 21 and 63 day windows before January 2025
 DAILY_FROM = "2024-09-01"
 DAILY_TO = "2026-01-01"
+
+# Keep zero-volume minutes in the minute pulls, so a quiet minute can be told apart from a missing one (§2.4)
+INCLUDE_FLATS = True
+# Volumes as plain counts, so a small nonzero volume is never rounded down to 0
+VOLUME_UNITS = "units"
 
 # Yahoo Finance tickers, with the short name used in file names
 YAHOO_TICKERS = {"SPY": "spy", "^VIX": "vix", "^VIX1D": "vix1d"}
@@ -238,7 +251,7 @@ def chunk_boundaries(date_from, date_to):
 code(r'''
 def download_chunk(side, date_from, date_to, timeframe, outfile):
     """Download one date range with dukascopy-node and move the CSV to outfile.
-    date_to is exclusive. Returns (ok, message)."""
+    date_to is exclusive. Minute pulls keep zero-volume minutes when INCLUDE_FLATS is on. Returns (ok, message)."""
     work_dir = f"{TMP_DIR}/{timeframe}_{side}_{date_from}"
     if os.path.exists(work_dir):
         shutil.rmtree(work_dir)
@@ -250,8 +263,12 @@ def download_chunk(side, date_from, date_to, timeframe, outfile):
             "-t", timeframe,
             "-p", side,
             "-f", "csv",
-            "--volumes", "true",
+            "--volumes",
+            "--volume-units", VOLUME_UNITS,
             "--retries", "5"]
+    keep_flats = INCLUDE_FLATS and timeframe == "m1"
+    if keep_flats:
+        args.append("--flats")
     code, out, err = run_command(args, cwd=work_dir)
     produced = glob.glob(f"{work_dir}/download/*.csv")
     if code != 0 or not produced:
@@ -342,7 +359,7 @@ def read_dukascopy_csv(path):
 
 code(r'''
 def summarize_minute_file(path):
-    """Row count, time span, duplicate timestamps and impossible prices for one minute-bar file."""
+    """Row count, time span, zero-volume rows, duplicate timestamps and impossible prices for one minute-bar file."""
     frame = read_dukascopy_csv(path)
     rows = len(frame)
     duplicates = frame.index.duplicated().sum()
@@ -350,11 +367,14 @@ def summarize_minute_file(path):
     null_prices = prices.isnull().sum().sum()
     nonpositive = (prices <= 0).sum().sum()
     high_below_low = (frame["high"] < frame["low"]).sum()
+    has_volume = "volume" in frame.columns
+    zero_volume = (frame["volume"] == 0).sum() if has_volume else 0
     first_utc = frame.index.min() if rows else None
     last_utc = frame.index.max() if rows else None
     summary = {"rows": rows,
                "first_utc": str(first_utc),
                "last_utc": str(last_utc),
+               "zero_volume_rows": int(zero_volume),
                "duplicates": int(duplicates),
                "null_prices": int(null_prices),
                "nonpositive_prices": int(nonpositive),
@@ -558,7 +578,12 @@ md(r'''
 
 The regular session is 09:30–15:59 US/Eastern: **390** one-minute bars, or **210** on an early-close day (3 July, 28 November and 24 December in 2025). Any session that does not match the [official NYSE calendar](https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx) is listed below, including any unscheduled closure.
 
-On an early-close day, "more bars than expected" means the CFD feed kept quoting after the 13:00 close. The Part 2 cleaning notebook cuts those bars.
+Each day is counted two ways: the **bars present** and the **bars that traded** (volume above zero). The difference is the flat bars.
+
+- *missing session* and *short session* are judged on the bars present, since a missing bar is what corrupts $t$.
+- *trading on a closed day*, *no trading on an open day* and *more traded bars than expected* are judged on the bars that traded, so the flat rows of a weekend or holiday are not flagged.
+
+On an early-close day, "more traded bars than expected" means the CFD feed kept quoting after the 13:00 close. The Part 2 cleaning notebook cuts those bars.
 ''')
 
 code(r'''
@@ -590,32 +615,39 @@ def expected_sessions(date_from, date_to):
 
 code(r'''
 def regular_hours_bar_counts(path):
-    """Number of 1-minute bars per day between 09:30 and 15:59 US/Eastern."""
+    """Bars per day between 09:30 and 15:59 US/Eastern: the bars present, the bars that traded (volume above zero),
+    and the flat bars in between."""
     frame = read_dukascopy_csv(path)
     eastern = frame.tz_convert("America/New_York")
     session = eastern.between_time("09:30", "15:59")
     dates = session.index.date
-    counts = session.groupby(dates).size()
+    traded = session["volume"] > 0
+    present_counts = session.groupby(dates).size()
+    traded_counts = traded.groupby(dates).sum()
+    counts = pd.DataFrame({"actual_bars": present_counts, "traded_bars": traded_counts})
     counts.index = pd.to_datetime(counts.index)
     counts.index.name = "date"
-    counts.name = "actual_bars"
+    counts["flat_bars"] = counts["actual_bars"] - counts["traded_bars"]
     return counts
 ''')
 
 code(r'''
 def compare_sessions(expected, actual):
-    """Line up the expected and actual bars for each day and label every mismatch."""
+    """Line up the expected bars with the bars present and traded each day, and label every mismatch."""
     table = pd.concat([expected, actual], axis=1, sort=True)
     table = table.fillna(0)
     table = table.astype(int)
     table["difference"] = table["actual_bars"] - table["expected_bars"]
     open_day = table["expected_bars"] > 0
-    closed_with_bars = ~open_day & (table["actual_bars"] > 0)
+    traded_any = table["traded_bars"] > 0
+    closed_with_trading = ~open_day & traded_any
     missing = open_day & (table["actual_bars"] == 0)
+    no_trading = open_day & ~missing & ~traded_any
     short = open_day & (table["difference"] < 0) & ~missing
-    extra = open_day & (table["difference"] > 0)
-    conditions = [closed_with_bars, missing, short, extra]
-    labels = ["bars on a closed day", "missing session", "short session", "more bars than expected"]
+    extra = open_day & (table["traded_bars"] > table["expected_bars"])
+    conditions = [closed_with_trading, missing, no_trading, short, extra]
+    labels = ["trading on a closed day", "missing session", "no trading on an open day",
+              "short session", "more traded bars than expected"]
     table["flag"] = np.select(conditions, labels, default="")
     return table
 ''')
@@ -633,12 +665,19 @@ for side in PRICE_SIDES:
     check_path = f"{LOG_DIR}/session_check_{side}.csv"
     table.to_csv(check_path)
     session_checks[side] = table
-    actual_total = table["actual_bars"].sum()
-    sessions_found = (table["actual_bars"] > 0).sum()
+    open_days = table["expected_bars"] > 0
+    open_table = table[open_days]
+    present_total = open_table["actual_bars"].sum()
+    traded_total = open_table["traded_bars"].sum()
+    flat_total = open_table["flat_bars"].sum()
+    days_with_flats = (open_table["flat_bars"] > 0).sum()
+    sessions_traded = (open_table["traded_bars"] > 0).sum()
     flagged = table[table["flag"] != ""]
     n_flagged = len(flagged)
     label = side.upper()
-    print(f"\n{label}: {sessions_found} days with bars, {actual_total:,} regular-hours bars")
+    print(f"\n{label}: {sessions_traded} of {n_sessions} sessions traded, "
+          f"{present_total:,} regular-hours bars present, {traded_total:,} traded")
+    print(f"  flat (zero-volume) bars inside sessions: {flat_total:,}, on {days_with_flats} days")
     if n_flagged == 0:
         print("  every session matches the calendar")
     else:
@@ -745,6 +784,8 @@ manifest = {"project": "Gamma Capture calibration, Lehigh MFE Fall 2026",
             "daily_range": {"from": DAILY_FROM, "to_exclusive": DAILY_TO},
             "price_sides": PRICE_SIDES,
             "timestamps": "dukascopy-node CSV: milliseconds since epoch, UTC",
+            "minute_flats_included": INCLUDE_FLATS,
+            "volume_units": VOLUME_UNITS,
             "node_version": NODE_VERSION,
             "dukascopy_node_version": DUKASCOPY_VERSION,
             "yfinance_version": YFINANCE_VERSION,
@@ -788,9 +829,9 @@ md(r'''
 
 The zip **`gc_data_2025.zip`** holds:
 
-- `combined/spyususd_m1_bid_2025.csv` and `combined/spyususd_m1_ask_2025.csv`: the 2025 minute bars, as sent by Dukascopy
+- `combined/spyususd_m1_bid_2025.csv` and `combined/spyususd_m1_ask_2025.csv`: the 2025 minute bars, as sent by Dukascopy, zero-volume minutes included
 - `raw/daily/`: Dukascopy daily bars, Yahoo SPY, VIX and VIX1D daily bars, and SPY ex-dividend dates
-- `logs/`: the download log, the per-session bar check for each side, and the spot check against the listed ETF
+- `logs/`: the download log, the per-session bar check for each side (bars present, traded and flat), and the spot check against the listed ETF
 - `manifest.json`: row counts and SHA-256 hashes for every file
 
 Keep the Drive folder. The Part 2 cleaning notebook (Weeks 3–4) reads the same files when it runs in Colab.
@@ -822,13 +863,16 @@ with open(OUT, "w") as handle:
     json.dump(notebook, handle, indent=1, ensure_ascii=False)
 
 script_lines = ["# Plain-script copy of week03_01_download_data_colab.ipynb, for PyCharm or any Python 3.10+.",
-                "# Same code, cell by cell. Run it with: python week03_01_download_data.py", ""]
+                "# Same code, cell by cell. Each \"# %%\" line starts a notebook cell, so PyCharm and VS Code can run the",
+                "# cells one at a time. Run the whole thing with: python week03_01_download_data.py", ""]
 for kind, text in cells:
     if kind == "markdown":
         script_lines.append("")
+        script_lines.append("# %% [markdown]")
         script_lines.extend("# " + line if line else "#" for line in text.split("\n"))
     else:
         script_lines.append("")
+        script_lines.append("# %%")
         script_lines.append(text)
 script_path = OUT.replace("_colab.ipynb", ".py")
 with open(script_path, "w") as handle:

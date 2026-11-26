@@ -1,7 +1,9 @@
 # Plain-script copy of week03_01_download_data_colab.ipynb, for PyCharm or any Python 3.10+.
-# Same code, cell by cell. Run it with: python week03_01_download_data.py
+# Same code, cell by cell. Each "# %%" line starts a notebook cell, so PyCharm and VS Code can run the
+# cells one at a time. Run the whole thing with: python week03_01_download_data.py
 
 
+# %% [markdown]
 # # Gamma Capture Calibration · Part 2, Week 3 — Download the SPY 2025 data (Colab or laptop)
 #
 # **Lehigh MFE · Fall 2026 · Sponsor: Louis Pellathy (Gamma Capture)**
@@ -38,14 +40,24 @@
 # ### Coding rules (from the roadmap)
 # One function definition per cell, and no function call nested inside another call: each value is assigned on its own line so it can be inspected.
 
+# %% [markdown]
 # ### A note on end dates
 #
 # `dukascopy-node` treats `-to` as **exclusive**: it stops at 00:00 on that date, so a pull from `2025-01-16` to `2025-01-31` ends on January 30. The monthly pulls in the earlier notebooks ended each request on the month's last day, which drops that day. That is why those files hold 239 sessions rather than the 250 NYSE sessions in 2025.
 #
 # Here every chunk ends on the **first day of the next chunk**, and the session check in section 7 confirms that every session in the sample arrived.
 
+# %% [markdown]
+# ### A note on quiet minutes
+#
+# `dukascopy-node` also **drops every minute with zero volume** (a "flat") unless it is run with `--flats`. Afterwards a dropped quiet minute and a minute that never arrived look the same, and roadmap §2.4 treats them differently: a flat minute adds no crossings, which is correct, while a missing minute corrupts $t$.
+#
+# So the minute pulls keep flats (`INCLUDE_FLATS = True`). Rows with volume 0 then appear wherever nothing traded, which can include nights, weekends and holidays. The session check in section 7 counts the bars present and the bars that traded separately, so those rows do not show up as false alarms.
+
+# %% [markdown]
 # ## 1 · Settings
 
+# %%
 import os
 import sys
 import glob
@@ -60,6 +72,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
+# %%
 # Dukascopy symbol for the SPDR S&P 500 ETF (the same symbol the earlier notebooks use)
 INSTRUMENT = "spyususd"
 PRICE_SIDES = ["bid", "ask"]
@@ -72,6 +85,11 @@ MINUTE_TO = "2026-01-01"
 # Daily bars start early enough to warm up the 10, 21 and 63 day windows before January 2025
 DAILY_FROM = "2024-09-01"
 DAILY_TO = "2026-01-01"
+
+# Keep zero-volume minutes in the minute pulls, so a quiet minute can be told apart from a missing one (§2.4)
+INCLUDE_FLATS = True
+# Volumes as plain counts, so a small nonzero volume is never rounded down to 0
+VOLUME_UNITS = "units"
 
 # Yahoo Finance tickers, with the short name used in file names
 YAHOO_TICKERS = {"SPY": "spy", "^VIX": "vix", "^VIX1D": "vix1d"}
@@ -86,6 +104,7 @@ PIECE_DAYS = 4          # a chunk that keeps failing is retried in pieces this m
 USE_DRIVE = True
 DRIVE_FOLDER = "/content/drive/MyDrive/GammaCapture_Lehigh2026"
 
+# %%
 try:
     from google.colab import drive
     from google.colab import files as colab_files
@@ -95,6 +114,7 @@ except ImportError:
 
 print(f"Running in Colab: {IN_COLAB}")
 
+# %%
 if IN_COLAB and USE_DRIVE:
     drive.mount("/content/drive")
     BASE_DIR = DRIVE_FOLDER
@@ -114,10 +134,12 @@ for folder in [RAW_MINUTE_DIR, RAW_DAILY_DIR, COMBINED_DIR, LOG_DIR, TMP_DIR, TO
 
 print(f"Data folder: {BASE_DIR}")
 
+# %% [markdown]
 # ## 2 · Find Node.js and install the Dukascopy downloader
 #
 # `dukascopy-node` is a Node.js program, so the notebook first finds Node.js and npm (its installer), then installs `dukascopy-node` into a tools folder and calls it by its full path. It never relies on `npx`, which is what failed before.
 
+# %%
 def run_command(args, cwd=None, timeout_sec=900):
     """Run a command given as a list of strings. Returns (return_code, stdout, stderr)."""
     try:
@@ -129,6 +151,7 @@ def run_command(args, cwd=None, timeout_sec=900):
         return 127, "", message
     return result.returncode, result.stdout, result.stderr
 
+# %%
 def find_program(name):
     """Full path of a command-line program, or None if it is not installed.
     Also looks in the usual Node.js folders, which are not always on PATH (Colab keeps Node in /tools/node/bin)."""
@@ -140,6 +163,7 @@ def find_program(name):
     found = shutil.which(name, path=search_path)
     return found
 
+# %%
 NODE = find_program("node")
 if NODE is None and IN_COLAB:
     print("Node.js not found, installing it with apt-get (about a minute) ...")
@@ -159,6 +183,7 @@ NODE_VERSION = node_out.strip()
 print(f"Node.js {NODE_VERSION}: {NODE}")
 print(f"npm: {NPM}")
 
+# %%
 install_code, install_out, install_err = run_command([NPM, "install", "--prefix", TOOLS_DIR, "dukascopy-node",
                                                       "--no-audit", "--no-fund"])
 BIN_DIR = f"{TOOLS_DIR}/node_modules/.bin"
@@ -174,12 +199,14 @@ version_code, version_out, version_err = run_command([DUKASCOPY, "--version"])
 DUKASCOPY_VERSION = version_out.strip()
 print(f"dukascopy-node {DUKASCOPY_VERSION}: {DUKASCOPY}")
 
+# %% [markdown]
 # ## 3 · Download helpers
 #
 # The sample is pulled in **half-month chunks** (the 1st to the 16th, then the 16th to the next 1st) for each price side: 24 chunks × 2 sides for the year. Smaller requests fail less often than one large one, and a failure only costs that chunk.
 #
 # Each chunk gets up to 4 attempts with a growing wait. A chunk that still fails is retried once more in 4-day pieces that are stitched back together.
 
+# %%
 def chunk_boundaries(date_from, date_to):
     """Split [date_from, date_to) into half-month pieces: the 1st to the 16th, and the 16th to the next 1st.
     Each piece ends where the next one starts, because dukascopy-node's end date is exclusive."""
@@ -196,9 +223,10 @@ def chunk_boundaries(date_from, date_to):
     pairs = [(left, right) for left, right in zip(lefts, rights)]
     return pairs
 
+# %%
 def download_chunk(side, date_from, date_to, timeframe, outfile):
     """Download one date range with dukascopy-node and move the CSV to outfile.
-    date_to is exclusive. Returns (ok, message)."""
+    date_to is exclusive. Minute pulls keep zero-volume minutes when INCLUDE_FLATS is on. Returns (ok, message)."""
     work_dir = f"{TMP_DIR}/{timeframe}_{side}_{date_from}"
     if os.path.exists(work_dir):
         shutil.rmtree(work_dir)
@@ -210,8 +238,12 @@ def download_chunk(side, date_from, date_to, timeframe, outfile):
             "-t", timeframe,
             "-p", side,
             "-f", "csv",
-            "--volumes", "true",
+            "--volumes",
+            "--volume-units", VOLUME_UNITS,
             "--retries", "5"]
+    keep_flats = INCLUDE_FLATS and timeframe == "m1"
+    if keep_flats:
+        args.append("--flats")
     code, out, err = run_command(args, cwd=work_dir)
     produced = glob.glob(f"{work_dir}/download/*.csv")
     if code != 0 or not produced:
@@ -227,6 +259,7 @@ def download_chunk(side, date_from, date_to, timeframe, outfile):
     shutil.rmtree(work_dir)
     return True, "ok"
 
+# %%
 def download_with_retry(side, date_from, date_to, timeframe, outfile):
     """Call download_chunk up to MAX_ATTEMPTS times, waiting longer after each failure.
     An HTTP 403 means Dukascopy is refusing this computer, so it returns at once instead of retrying.
@@ -246,6 +279,7 @@ def download_with_retry(side, date_from, date_to, timeframe, outfile):
             time.sleep(wait)
     return False, MAX_ATTEMPTS, message
 
+# %%
 def download_in_pieces(side, date_from, date_to, outfile):
     """Fallback for a chunk that keeps failing: pull it in PIECE_DAYS-day pieces and stitch them together.
     Returns (ok, message)."""
@@ -272,6 +306,7 @@ def download_in_pieces(side, date_from, date_to, outfile):
     n_pieces = len(piece_files)
     return True, f"stitched from {n_pieces} pieces"
 
+# %%
 def find_timestamp_column(columns):
     """Name of the timestamp column in a dukascopy-node CSV (normally 'timestamp')."""
     names = [c for c in columns if "time" in c.lower() or "date" in c.lower()]
@@ -280,6 +315,7 @@ def find_timestamp_column(columns):
         raise ValueError(f"No timestamp column among {found}")
     return names[0]
 
+# %%
 def read_dukascopy_csv(path):
     """Read a dukascopy-node CSV. Millisecond UTC timestamps become a UTC DatetimeIndex; columns are lower case."""
     frame = pd.read_csv(path)
@@ -291,8 +327,9 @@ def read_dukascopy_csv(path):
     frame = frame.sort_index()
     return frame
 
+# %%
 def summarize_minute_file(path):
-    """Row count, time span, duplicate timestamps and impossible prices for one minute-bar file."""
+    """Row count, time span, zero-volume rows, duplicate timestamps and impossible prices for one minute-bar file."""
     frame = read_dukascopy_csv(path)
     rows = len(frame)
     duplicates = frame.index.duplicated().sum()
@@ -300,19 +337,24 @@ def summarize_minute_file(path):
     null_prices = prices.isnull().sum().sum()
     nonpositive = (prices <= 0).sum().sum()
     high_below_low = (frame["high"] < frame["low"]).sum()
+    has_volume = "volume" in frame.columns
+    zero_volume = (frame["volume"] == 0).sum() if has_volume else 0
     first_utc = frame.index.min() if rows else None
     last_utc = frame.index.max() if rows else None
     summary = {"rows": rows,
                "first_utc": str(first_utc),
                "last_utc": str(last_utc),
+               "zero_volume_rows": int(zero_volume),
                "duplicates": int(duplicates),
                "null_prices": int(null_prices),
                "nonpositive_prices": int(nonpositive),
                "high_below_low": int(high_below_low)}
     return summary
 
+# %% [markdown]
 # ## 4 · Download SPY 1-minute bars, bid and ask (§2.1–2.2)
 
+# %%
 BLOCKED_HELP = ("Dukascopy refused the download (HTTP 403). Its firewall blocks some cloud servers, and Colab "
                 "runs on Google's. Nothing is wrong with the notebook or your settings. Run it on your laptop on a "
                 "home or Lehigh network instead (see 'Before you run' at the top), after checking that "
@@ -347,6 +389,7 @@ for side in PRICE_SIDES:
         n_rows = row.get("rows", 0)
         print(f"  {side} {date_from}: {status}, {n_rows} rows")
 
+# %%
 failed_rows = [r for r in log_rows if r["status"] == "failed"]
 n_failed = len(failed_rows)
 print(f"Chunks still failing after {MAX_ATTEMPTS} attempts: {n_failed}")
@@ -361,6 +404,7 @@ for row in failed_rows:
         row.update(summary)
     print(f"  {row['status']}: {message}")
 
+# %%
 download_log = pd.DataFrame(log_rows)
 download_log_path = f"{LOG_DIR}/minute_download_log.csv"
 download_log.to_csv(download_log_path, index=False)
@@ -376,8 +420,10 @@ if n_still_failed:
 else:
     print("\nAll minute chunks downloaded.")
 
+# %% [markdown]
 # ## 5 · Daily data: Dukascopy SPY, Yahoo SPY, VIX and VIX1D
 
+# %%
 daily_duka_file = f"{RAW_DAILY_DIR}/{INSTRUMENT}_d1_bid_{DAILY_FROM}_to_{DAILY_TO}.csv"
 have_daily_duka = os.path.exists(daily_duka_file) and os.path.getsize(daily_duka_file) > 0
 if have_daily_duka:
@@ -387,6 +433,7 @@ else:
     have_daily_duka = daily_ok
 print(f"Dukascopy daily bars saved: {have_daily_duka} ({daily_message})")
 
+# %%
 try:
     import yfinance as yf
 except ImportError:
@@ -396,6 +443,7 @@ except ImportError:
 YFINANCE_VERSION = yf.__version__
 print(f"yfinance {YFINANCE_VERSION}")
 
+# %%
 def fetch_yahoo_daily(ticker, start, end):
     """Daily bars for one ticker from Yahoo Finance: unadjusted prices plus dividends and splits.
     end is exclusive. Retries on failure and returns an empty frame if nothing comes back."""
@@ -417,6 +465,7 @@ def fetch_yahoo_daily(ticker, start, end):
     frame.index.name = "date"
     return frame
 
+# %%
 yahoo_files = {}
 for ticker, short_name in YAHOO_TICKERS.items():
     path = f"{RAW_DAILY_DIR}/yahoo_{short_name}_daily_{DAILY_FROM}_to_{DAILY_TO}.csv"
@@ -431,6 +480,7 @@ for ticker, short_name in YAHOO_TICKERS.items():
     last_day = frame.index.max()
     print(f"{ticker}: {n_rows} rows, {first_day:%Y-%m-%d} to {last_day:%Y-%m-%d}")
 
+# %%
 have_spy = "spy" in yahoo_files
 if have_spy:
     spy_daily = pd.read_csv(yahoo_files["spy"], index_col="date", parse_dates=True)
@@ -450,10 +500,12 @@ if has_dividends:
 else:
     print("No dividend data returned; Part 2 will flag the ex-dates from a fixed list instead.")
 
+# %% [markdown]
 # ## 6 · Combine the chunks into one file per price side
 #
 # Values are left exactly as Dukascopy sent them. The only changes are time ordering and dropping a timestamp that appears in two chunks. The chunk files stay in Drive untouched (§2.6).
 
+# %%
 def combine_side(side):
     """Stack one price side's chunk files into one CSV in time order, dropping repeated timestamps.
     Returns (output path, duplicates removed, rows written)."""
@@ -474,18 +526,26 @@ def combine_side(side):
     removed = rows_before - rows_after
     return outfile, removed, rows_after
 
+# %%
 combined_files = {}
 for side in PRICE_SIDES:
     outfile, removed, rows = combine_side(side)
     combined_files[side] = outfile
     print(f"{side}: {rows} rows, {removed} repeated timestamps dropped -> {outfile}")
 
+# %% [markdown]
 # ## 7 · Check the bars before doing anything else (§2.2 step 4, §2.5)
 #
 # The regular session is 09:30–15:59 US/Eastern: **390** one-minute bars, or **210** on an early-close day (3 July, 28 November and 24 December in 2025). Any session that does not match the [official NYSE calendar](https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx) is listed below, including any unscheduled closure.
 #
-# On an early-close day, "more bars than expected" means the CFD feed kept quoting after the 13:00 close. The Part 2 cleaning notebook cuts those bars.
+# Each day is counted two ways: the **bars present** and the **bars that traded** (volume above zero). The difference is the flat bars.
+#
+# - *missing session* and *short session* are judged on the bars present, since a missing bar is what corrupts $t$.
+# - *trading on a closed day*, *no trading on an open day* and *more traded bars than expected* are judged on the bars that traded, so the flat rows of a weekend or holiday are not flagged.
+#
+# On an early-close day, "more traded bars than expected" means the CFD feed kept quoting after the 13:00 close. The Part 2 cleaning notebook cuts those bars.
 
+# %%
 # Official NYSE full closures and 1:00 pm early closes, 2025 and 2026
 NYSE_HOLIDAYS = ["2025-01-01", "2025-01-09", "2025-01-20", "2025-02-17", "2025-04-18",
                  "2025-05-26", "2025-06-19", "2025-07-04", "2025-09-01", "2025-11-27",
@@ -497,6 +557,7 @@ NYSE_EARLY_CLOSES = ["2025-07-03", "2025-11-28", "2025-12-24",
 FULL_SESSION_BARS = 390   # 09:30 to 15:59 ET
 HALF_SESSION_BARS = 210   # 09:30 to 12:59 ET
 
+# %%
 def expected_sessions(date_from, date_to):
     """NYSE calendar for [date_from, date_to): one row per session with the number of 1-minute bars it should have."""
     weekdays = pd.bdate_range(date_from, date_to, inclusive="left")
@@ -509,34 +570,44 @@ def expected_sessions(date_from, date_to):
     expected.index.name = "date"
     return expected
 
+# %%
 def regular_hours_bar_counts(path):
-    """Number of 1-minute bars per day between 09:30 and 15:59 US/Eastern."""
+    """Bars per day between 09:30 and 15:59 US/Eastern: the bars present, the bars that traded (volume above zero),
+    and the flat bars in between."""
     frame = read_dukascopy_csv(path)
     eastern = frame.tz_convert("America/New_York")
     session = eastern.between_time("09:30", "15:59")
     dates = session.index.date
-    counts = session.groupby(dates).size()
+    traded = session["volume"] > 0
+    present_counts = session.groupby(dates).size()
+    traded_counts = traded.groupby(dates).sum()
+    counts = pd.DataFrame({"actual_bars": present_counts, "traded_bars": traded_counts})
     counts.index = pd.to_datetime(counts.index)
     counts.index.name = "date"
-    counts.name = "actual_bars"
+    counts["flat_bars"] = counts["actual_bars"] - counts["traded_bars"]
     return counts
 
+# %%
 def compare_sessions(expected, actual):
-    """Line up the expected and actual bars for each day and label every mismatch."""
+    """Line up the expected bars with the bars present and traded each day, and label every mismatch."""
     table = pd.concat([expected, actual], axis=1, sort=True)
     table = table.fillna(0)
     table = table.astype(int)
     table["difference"] = table["actual_bars"] - table["expected_bars"]
     open_day = table["expected_bars"] > 0
-    closed_with_bars = ~open_day & (table["actual_bars"] > 0)
+    traded_any = table["traded_bars"] > 0
+    closed_with_trading = ~open_day & traded_any
     missing = open_day & (table["actual_bars"] == 0)
+    no_trading = open_day & ~missing & ~traded_any
     short = open_day & (table["difference"] < 0) & ~missing
-    extra = open_day & (table["difference"] > 0)
-    conditions = [closed_with_bars, missing, short, extra]
-    labels = ["bars on a closed day", "missing session", "short session", "more bars than expected"]
+    extra = open_day & (table["traded_bars"] > table["expected_bars"])
+    conditions = [closed_with_trading, missing, no_trading, short, extra]
+    labels = ["trading on a closed day", "missing session", "no trading on an open day",
+              "short session", "more traded bars than expected"]
     table["flag"] = np.select(conditions, labels, default="")
     return table
 
+# %%
 expected_bars = expected_sessions(MINUTE_FROM, MINUTE_TO)
 n_sessions = len(expected_bars)
 expected_total = expected_bars.sum()
@@ -549,12 +620,19 @@ for side in PRICE_SIDES:
     check_path = f"{LOG_DIR}/session_check_{side}.csv"
     table.to_csv(check_path)
     session_checks[side] = table
-    actual_total = table["actual_bars"].sum()
-    sessions_found = (table["actual_bars"] > 0).sum()
+    open_days = table["expected_bars"] > 0
+    open_table = table[open_days]
+    present_total = open_table["actual_bars"].sum()
+    traded_total = open_table["traded_bars"].sum()
+    flat_total = open_table["flat_bars"].sum()
+    days_with_flats = (open_table["flat_bars"] > 0).sum()
+    sessions_traded = (open_table["traded_bars"] > 0).sum()
     flagged = table[table["flag"] != ""]
     n_flagged = len(flagged)
     label = side.upper()
-    print(f"\n{label}: {sessions_found} days with bars, {actual_total:,} regular-hours bars")
+    print(f"\n{label}: {sessions_traded} of {n_sessions} sessions traded, "
+          f"{present_total:,} regular-hours bars present, {traded_total:,} traded")
+    print(f"  flat (zero-volume) bars inside sessions: {flat_total:,}, on {days_with_flats} days")
     if n_flagged == 0:
         print("  every session matches the calendar")
     else:
@@ -563,10 +641,12 @@ for side in PRICE_SIDES:
         top_flagged = flagged.head(30)
         print(top_flagged)
 
+# %% [markdown]
 # ## 8 · Spot check against the listed ETF (§2.2 step 6)
 #
 # This compares the close of the Dukascopy 15:59 bar (bid side) with the listed SPY close from Yahoo, day by day. The bid should sit a cent or so below the close. A steady gap of more than a few cents would mean the CFD carries a price offset.
 
+# %%
 def last_regular_close(path):
     """Close of the last regular-hours bar each day (15:59 ET), which is the price going into the 16:00 close."""
     frame = read_dukascopy_csv(path)
@@ -578,6 +658,7 @@ def last_regular_close(path):
     closes.index.name = "date"
     return closes
 
+# %%
 spot_path = None
 if have_spy:
     duka_close = last_regular_close(combined_files["bid"])
@@ -602,14 +683,17 @@ if have_spy:
 else:
     print("Yahoo SPY data missing, spot check skipped.")
 
+# %% [markdown]
 # ## 9 · Package everything for upload
 
+# %%
 def count_csv_rows(path):
     """Data rows in a CSV file, not counting the header line."""
     with open(path) as handle:
         lines = sum(1 for _ in handle)
     return lines - 1
 
+# %%
 def file_fingerprint(path):
     """Size in bytes and SHA-256 of a file, so the uploaded copy can be checked against the one in Drive."""
     digest = hashlib.sha256()
@@ -622,6 +706,7 @@ def file_fingerprint(path):
     sha = digest.hexdigest()
     return size, sha
 
+# %%
 yahoo_paths = [p for p in yahoo_files.values()]
 check_paths = [f"{LOG_DIR}/session_check_{side}.csv" for side in PRICE_SIDES]
 package_files = [combined_files["bid"], combined_files["ask"]] + yahoo_paths
@@ -649,6 +734,8 @@ manifest = {"project": "Gamma Capture calibration, Lehigh MFE Fall 2026",
             "daily_range": {"from": DAILY_FROM, "to_exclusive": DAILY_TO},
             "price_sides": PRICE_SIDES,
             "timestamps": "dukascopy-node CSV: milliseconds since epoch, UTC",
+            "minute_flats_included": INCLUDE_FLATS,
+            "volume_units": VOLUME_UNITS,
             "node_version": NODE_VERSION,
             "dukascopy_node_version": DUKASCOPY_VERSION,
             "yfinance_version": YFINANCE_VERSION,
@@ -665,6 +752,7 @@ with open(manifest_path, "w") as handle:
 manifest_table = pd.DataFrame(entries)
 print(manifest_table[["file", "rows", "bytes"]])
 
+# %%
 all_files = package_files + [manifest_path]
 with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
     for path in all_files:
@@ -676,19 +764,21 @@ zip_mb = zip_bytes / 1e6
 n_files = len(all_files)
 print(f"{ZIP_PATH}: {n_files} files, {zip_mb:.1f} MB")
 
+# %%
 if IN_COLAB:
     colab_files.download(ZIP_PATH)
     print("If the download does not start, the same zip is in your Drive folder.")
 else:
     print(f"Zip saved at {ZIP_PATH}")
 
+# %% [markdown]
 # ## Next step
 #
 # The zip **`gc_data_2025.zip`** holds:
 #
-# - `combined/spyususd_m1_bid_2025.csv` and `combined/spyususd_m1_ask_2025.csv`: the 2025 minute bars, as sent by Dukascopy
+# - `combined/spyususd_m1_bid_2025.csv` and `combined/spyususd_m1_ask_2025.csv`: the 2025 minute bars, as sent by Dukascopy, zero-volume minutes included
 # - `raw/daily/`: Dukascopy daily bars, Yahoo SPY, VIX and VIX1D daily bars, and SPY ex-dividend dates
-# - `logs/`: the download log, the per-session bar check for each side, and the spot check against the listed ETF
+# - `logs/`: the download log, the per-session bar check for each side (bars present, traded and flat), and the spot check against the listed ETF
 # - `manifest.json`: row counts and SHA-256 hashes for every file
 #
 # Keep the Drive folder. The Part 2 cleaning notebook (Weeks 3–4) reads the same files when it runs in Colab.
