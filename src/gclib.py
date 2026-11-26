@@ -428,6 +428,68 @@ def session_events(opens, highs, lows, closes, b, anchor, rule, counter):
     return bars, ups, downs
 
 
+def session_crossing_table(clean, sessions, b_column, multiplier, rules, counters, include_gap):
+    """Count crossings in every usable session. sessions must carry the barrier column, 'anchor', 't_days' and
+    'prev_close'. The barrier used is sessions[b_column] * multiplier. With include_gap the path starts at the
+    previous close, so the overnight move counts as one multi-barrier step (the second overnight treatment).
+    Returns one row per session with up and down counts for every rule and counter."""
+    rows = []
+    for date, bars in clean.groupby("session_date"):
+        info = sessions.loc[date]
+        b = info[b_column] * multiplier
+        anchor = info["anchor"]
+        opens = bars["open"].to_numpy()
+        highs = bars["high"].to_numpy()
+        lows = bars["low"].to_numpy()
+        closes = bars["close"].to_numpy()
+        row = {"date": date, "b": b, "anchor": anchor, "t_days": info["t_days"]}
+        for rule in rules:
+            path, _ = session_path(opens, highs, lows, closes, rule)
+            if include_gap:
+                start = np.array([info["prev_close"]])
+                path = np.concatenate([start, path])
+            for counter in counters:
+                if counter == "exit":
+                    n_up, n_down = count_crossings_exit(path, b, anchor)
+                else:
+                    n_up, n_down = count_crossings(path, b, anchor)
+                row[f"{counter}_{rule}_up"] = n_up
+                row[f"{counter}_{rule}_down"] = n_down
+                row[f"{counter}_{rule}_n"] = n_up + n_down
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    table = table.set_index("date")
+    return table
+
+
+def window_counts(clean, sessions, b_column, rule, window_bars):
+    """Up and down crossings (re-centering counter) in consecutive windows of window_bars minutes inside every
+    session, each crossing assigned to the bar it happened in. One row per (session, window)."""
+    frames = []
+    for date, bars in clean.groupby("session_date"):
+        info = sessions.loc[date]
+        b = info[b_column]
+        anchor = info["anchor"]
+        opens = bars["open"].to_numpy()
+        highs = bars["high"].to_numpy()
+        lows = bars["low"].to_numpy()
+        closes = bars["close"].to_numpy()
+        event_bars, ups, downs = session_events(opens, highs, lows, closes, b, anchor, rule, "exit")
+        n_bars = closes.size
+        n_windows = -(-n_bars // window_bars)
+        window_of_event = event_bars // window_bars
+        up_counts = np.bincount(window_of_event, weights=ups, minlength=n_windows)
+        down_counts = np.bincount(window_of_event, weights=downs, minlength=n_windows)
+        windows = np.arange(n_windows)
+        frame = pd.DataFrame({"date": date, "window": windows, "n_up": up_counts, "n_down": down_counts,
+                              "b": b})
+        frames.append(frame)
+    table = pd.concat(frames, ignore_index=True)
+    table["n"] = table["n_up"] + table["n_down"]
+    table["x_net"] = table["n_up"] - table["n_down"]
+    return table
+
+
 def exit_counts_bridge(levels, step_sd, u_up, u_down):
     """Re-centering counter for a simulated path that also catches crossings inside each step, using the exact
     Brownian-bridge probability that a step from x0 to x1 touched a barrier u: exp(-2 (u - x0)(u - x1) / s^2).

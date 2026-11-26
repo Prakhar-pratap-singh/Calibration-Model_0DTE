@@ -1,0 +1,15 @@
+,value
+sessions counted,240.0
+median b_21d ($),0.4811799732039974
+pooled-sigma b ($),0.6557779775122997
+"median N, re-centering high-low (raw)",59.0
+"median N, re-centering closes (raw)",39.0
+"median N, rung closes (roadmap code)",112.5
+mean corrected rate,91.61503476827144
+share of sessions within +/-10% of 120,0.0625
+overnight share of close-to-close variance,0.40252769348081324
+median RV-implied rate (120 RV / sigma_21d^2),54.65016439451509
+median corrected / RV-implied rate,1.0981398540036666
+median |elasticity| of corrected sigma_gc at calibrated b (high-low),0.06264469560953875
+Spearman log(N/E[N]) vs next-session RV ratio,0.631647402091199
+p-value,5.121630306426495e-28
