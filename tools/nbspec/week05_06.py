@@ -575,6 +575,7 @@ summary = pd.Series({
     "p-value": p_gc,
 })
 summary.to_csv(OUT / "part3a_summary.csv", header=["value"])
+crossings.to_csv(DATA_PROCESSED / "crossings_2025.csv")
 summary.to_frame("value")
 ''')
 

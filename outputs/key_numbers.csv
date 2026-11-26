@@ -1,0 +1,24 @@
+,value
+"Q1 largest pooled recovery error (simulation, N >= 30)",0.009173858670187496
+Q2 median calibrated b ($),0.4811799732039974
+Q2 median abs. elasticity at calibrated b,0.0626446956095387
+"Q3 observed / expected, 5th pct",0.11917302047537227
+"Q3 observed / expected, median",0.5240960451977401
+"Q3 observed / expected, 95th pct",2.2844641870996245
+Q3 Spearman with next-session RV ratio,0.631647402091199
+Q4 Crossing Efficiency 30 min,1.1541584208656823
+Q4 worst adjusted dispersion,2.649419562952656
+Q5 jump-day distortion GC,-0.0600206969180145
+Q5 jump-day distortion close-to-close,0.7434966718611151
+Q5 jump-day distortion Parkinson,-0.0117521262428237
+Q7 mean corrected crossing rate (pin 120),91.61503476827144
+Q7 overnight share of close-to-close variance,0.4025276934808132
+Q8 session MSE GC daily,2.3909776316794207
+Q8 session MSE BS realised 21d,2.9172486783491878
+Q8 session MSE BS realised prior day,2.4738938972973017
+Q8 session MSE GC same-day oracle,2.214321693152292
+Q8 GC daily 90% coverage,0.8813559322033898
+Q9 high-low ratio at rho=0.555 (simulation),0.9222540725721876
+Q9 closes ratio at rho=0.555 (simulation),0.6079843389498707
+Q9 real closes/high-low over simulated prediction (median),0.9266948195883891
+Q9 corrected closes rate / corrected high-low rate - 1,-0.0756561711510726

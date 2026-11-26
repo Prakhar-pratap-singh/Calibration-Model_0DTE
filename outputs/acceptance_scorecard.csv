@@ -1,0 +1,12 @@
+criterion,question,measured,verdict
+A1,Recovery on simulated data (Q1),pooled within 0.92%; corrected high-low within 0.21%,PASS
+A2,Undercount correction defensible (Q9),"cells off the rho curve by at most 0.019 (high-low), 0.026 (closes); s.d. at rho=0.555 0.035",PASS
+A3,Calibrated b in a stable region (Q2),median abs. elasticity 0.063,PASS (stable)
+A4,"N adds to sigma_21d (Q3, Q7)",6.2% of sessions within +/-10% of 120; Spearman with next session 0.63 (p=5.1e-28),PASS
+A5,Poisson and independence (Q4),"adjusted dispersion up to 2.65; CE 1.15 (30 min), 1.17 (60 min), 1.49 (session)",FAIL on dispersion; PASS on CE at 30/60 min
+A6,Enough jump days (Q5),32 jump days in the minute sample,PASS
+A7,Jump robustness (Q5),"distortion GC -0.060, close-to-close +0.743, Parkinson -0.012","FAIL as written (beats close-to-close, not Parkinson)"
+A8,Forecasting (3.5),GC corrected lowest QLIKE at k=1 and k=5; at k=1 significantly better than all 6 others: True,"PASS (k = 1, 5); ties at k = 21"
+A9,Pricing vs BS realised 21d (Q8),DM -2.29 (p=0.022); 90% coverage 88.1%,PASS
+A10,Pricing vs BS implied vol (Q8),no VIX or option-chain data,NOT TESTED
+A11,K_add stability (Q6),K_add = 0 and phi term = 0 by sponsor instruction; no chains,NOT APPLICABLE
