@@ -6,3 +6,5 @@ scipy>=1.11
 matplotlib>=3.8
 openpyxl>=3.1
 pytest>=7
+tabulate>=0.9        # tables in tools/build_report.py
+notebook>=7          # to open and run the notebooks in a browser (Jupyter)
