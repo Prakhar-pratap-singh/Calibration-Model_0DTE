@@ -2,7 +2,7 @@
 # Same code, cell by cell. Run it with: python week03_01_download_data.py
 
 
-# # Gamma Capture Calibration · Part 2, Week 3 — Download the SPY data, January–June 2026 (Colab)
+# # Gamma Capture Calibration · Part 2, Week 3 — Download the SPY 2025 data (Colab or laptop)
 #
 # **Lehigh MFE · Fall 2026 · Sponsor: Louis Pellathy (Gamma Capture)**
 #
@@ -10,10 +10,10 @@
 #
 # | Data | Source | Range | Used for |
 # |---|---|---|---|
-# | SPY 1-minute bars, **bid** and **ask** | Dukascopy (`spyususd`, through `dukascopy-node`) | 2026-01-01 → 2026-06-30 | Barrier crossing counts. Mid = average of bid and ask (§2.1) |
-# | SPY daily bars | Dukascopy `d1` | 2025-09-01 → 2026-06-30 | The CFD's own daily series |
-# | SPY daily, listed ETF, unadjusted, with dividends | Yahoo Finance | 2025-09-01 → 2026-06-30 | Barrier width $b_t$ from 21-day close-to-close vol, warm-up for 10/21/63-day windows (§3.3), ex-dividend dates (§2.4), spot check (§2.2 step 6) |
-# | VIX and VIX1D daily | Yahoo Finance | 2025-09-01 → 2026-06-30 | Black-Scholes implied-vol baseline (§3.7) |
+# | SPY 1-minute bars, **bid** and **ask** | Dukascopy (`spyususd`, through `dukascopy-node`) | 2025-01-01 → 2025-12-31 | Barrier crossing counts. Mid = average of bid and ask (§2.1) |
+# | SPY daily bars | Dukascopy `d1` | 2024-09-01 → 2025-12-31 | The CFD's own daily series |
+# | SPY daily, listed ETF, unadjusted, with dividends | Yahoo Finance | 2024-09-01 → 2025-12-31 | Barrier width $b_t$ from 21-day close-to-close vol, warm-up for 10/21/63-day windows (§3.3), ex-dividend dates (§2.4), spot check (§2.2 step 6) |
+# | VIX and VIX1D daily | Yahoo Finance | 2024-09-01 → 2025-12-31 | Black-Scholes implied-vol baseline (§3.7) |
 #
 # ### Before you run
 # - **You don't need to create any folders.** The notebook makes them itself. In Colab it creates `MyDrive/GammaCapture_Lehigh2026` in your Google Drive (after you allow access). On a laptop it creates a `gc_data` folder next to this notebook.
@@ -27,9 +27,11 @@
 # ### How to run
 # 1. `Runtime → Run all`, and allow Google Drive access when asked.
 # 2. Every finished piece is saved to Drive (`MyDrive/GammaCapture_Lehigh2026`). If Colab disconnects, run all again and it continues from where it stopped.
-# 3. The last cell downloads **`gc_data_2026H1.zip`**. Upload that one file to the Claude chat.
+# 3. The last cell downloads **`gc_data_2025.zip`** (in Colab) or leaves it in `gc_data/` (on a laptop).
 #
-# **Sample:** the roadmap specifies calendar 2025; this study uses **January–June 2026** instead (123 NYSE sessions, 47,970 regular-hours minute bars). The dates are one setting in section 1, so the same notebook pulls any other range.
+# **Sample:** calendar 2025, as the roadmap specifies (250 NYSE sessions, 96,960 regular-hours minute bars). The dates are one setting in section 1, so the same notebook pulls any other range, for example a second year (§4.5). Its session check knows the NYSE calendar for 2025 and 2026.
+#
+# **Note on access:** Dukascopy's firewall refused Colab's servers in November 2026 (HTTP 403). The notebook stops with a clear message in that case; run it on a laptop instead.
 #
 # Expect roughly 10–30 minutes, almost all of it waiting on Dukascopy.
 #
@@ -62,14 +64,14 @@ import pandas as pd
 INSTRUMENT = "spyususd"
 PRICE_SIDES = ["bid", "ask"]
 
-# Sample: January to June 2026. End dates are exclusive.
-SAMPLE_LABEL = "2026H1"
-MINUTE_FROM = "2026-01-01"
-MINUTE_TO = "2026-07-01"
+# Sample: calendar 2025. End dates are exclusive.
+SAMPLE_LABEL = "2025"
+MINUTE_FROM = "2025-01-01"
+MINUTE_TO = "2026-01-01"
 
-# Daily bars start early enough to warm up the 10, 21 and 63 day windows before January 2026
-DAILY_FROM = "2025-09-01"
-DAILY_TO = "2026-07-01"
+# Daily bars start early enough to warm up the 10, 21 and 63 day windows before January 2025
+DAILY_FROM = "2024-09-01"
+DAILY_TO = "2026-01-01"
 
 # Yahoo Finance tickers, with the short name used in file names
 YAHOO_TICKERS = {"SPY": "spy", "^VIX": "vix", "^VIX1D": "vix1d"}
@@ -174,7 +176,7 @@ print(f"dukascopy-node {DUKASCOPY_VERSION}: {DUKASCOPY}")
 
 # ## 3 · Download helpers
 #
-# The sample is pulled in **half-month chunks** (the 1st to the 16th, then the 16th to the next 1st) for each price side: 12 chunks × 2 sides for January–June. Smaller requests fail less often than one large one, and a failure only costs that chunk.
+# The sample is pulled in **half-month chunks** (the 1st to the 16th, then the 16th to the next 1st) for each price side: 24 chunks × 2 sides for the year. Smaller requests fail less often than one large one, and a failure only costs that chunk.
 #
 # Each chunk gets up to 4 attempts with a growing wait. A chunk that still fails is retried once more in 4-day pieces that are stitched back together.
 
@@ -480,7 +482,7 @@ for side in PRICE_SIDES:
 
 # ## 7 · Check the bars before doing anything else (§2.2 step 4, §2.5)
 #
-# The regular session is 09:30–15:59 US/Eastern: **390** one-minute bars, or **210** on an early-close day. No early closes fall in January–June 2026. Any session that does not match the [official NYSE calendar](https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx) is listed below, including any unscheduled closure.
+# The regular session is 09:30–15:59 US/Eastern: **390** one-minute bars, or **210** on an early-close day (3 July, 28 November and 24 December in 2025). Any session that does not match the [official NYSE calendar](https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx) is listed below, including any unscheduled closure.
 #
 # On an early-close day, "more bars than expected" means the CFD feed kept quoting after the 13:00 close. The Part 2 cleaning notebook cuts those bars.
 
@@ -682,9 +684,9 @@ else:
 
 # ## Next step
 #
-# Upload **`gc_data_2026H1.zip`** to the Claude chat. It holds:
+# The zip **`gc_data_2025.zip`** holds:
 #
-# - `combined/spyususd_m1_bid_2026H1.csv` and `combined/spyususd_m1_ask_2026H1.csv`: January–June 2026 minute bars, as sent by Dukascopy
+# - `combined/spyususd_m1_bid_2025.csv` and `combined/spyususd_m1_ask_2025.csv`: the 2025 minute bars, as sent by Dukascopy
 # - `raw/daily/`: Dukascopy daily bars, Yahoo SPY, VIX and VIX1D daily bars, and SPY ex-dividend dates
 # - `logs/`: the download log, the per-session bar check for each side, and the spot check against the listed ETF
 # - `manifest.json`: row counts and SHA-256 hashes for every file

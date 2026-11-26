@@ -1,28 +1,21 @@
-# Gamma Capture calibration: where things stand (paused 2026-11-25)
+# Status — Gamma Capture calibration, SPY 2025
 
-## Decisions so far
-- **Sample:** January–June 2026 (123 NYSE sessions, 47,970 regular-hours minute bars), instead of the roadmap's calendar 2025. The report's scope section must say so.
-- **Model (Louis's instruction):** K_add = 0 and the φ term = 0, so λ(K) = λ₀ for every strike, with λ₀ a daily calculation. φ is still measured as a diagnostic (roadmap §3.4). §3.6 (fitting K_add) drops out.
-- **Daily λ₀ (working assumption, not yet confirmed):** the prior session's crossing count, λ₀,t = N₍t−1₎, counted on day t's grid with b_t = σ_21d · Close / √120.
-- **Pricing benchmark:** both comparisons. (1) GC vs realized terminal payoff, with Black-Scholes baselines (prior-day VIX, and realized vol). (2) GC vs market 0-DTE option prices, which needs an options-quote source.
-- **Code:** Colab-ready notebooks plus plain .py copies, following the roadmap's rules (one function per cell, no nested calls). The lint tool is `tools/check_coding_rules.py`.
-- **Repo:** a new GitHub repo on Prakhar's account. He creates it empty and shares the name; Claude pushes.
-- **Progress Excel:** organized by roadmap week, with real completion dates.
+**All four parts of the three-month plan are complete** (updated 2026-11-26). See `README.md`, `report/REPORT.md` and
+`progress/GC_Project_Progress.xlsx`.
 
-## Done
-- `week03_01_download_data_colab.ipynb` and `week03_01_download_data.py` (saved in this project). They pull Dukascopy SPY 1-minute bid and ask in half-month chunks, Dukascopy daily bars, and Yahoo SPY (with dividends), VIX and VIX1D. They run the NYSE session check, the spot check against the listed ETF, and a manifest with SHA-256 hashes, and zip everything as `gc_data_2026H1.zip`. Tested end to end against a simulated feed.
-- Finding: `dukascopy-node`'s `-to` is exclusive, so the earlier 2025 monthly pulls each lost the month's last day (239 sessions instead of 250).
+## Decisions
+* Sample: **calendar 2025**, as the roadmap specifies (the Jan–Jun 2026 idea was dropped once the 2025 data arrived).
+* Sponsor instruction: K_add = 0 and the phi term = 0, so lambda(K) = lambda_0,t daily. lambda_0,t is the previous usable
+  session's corrected crossing rate, rescaled to today's barrier by lambda = sigma^2 / b^2.
+* Counter: re-centering (first-exit) on high-low bracketed minute bars, with the simulation-based undercount
+  correction. Closes-only and the roadmap's rung counter are reported alongside.
+* Pricing is scored against the realised 16:00 payoff (no option chains); BS baselines use 21-day close-to-close vol
+  and the previous session's 1-minute RV.
 
-## Blocked
-- Dukascopy returns **HTTP 403 (firewall)** to Colab's Google servers, so every download fails there. The notebook now stops at the first 403.
-- Next try: run the `.py` script on a laptop on a home or Lehigh network (needs Node.js LTS and `pip install pandas numpy yfinance`).
-- Fallbacks: a manual export from the Dukascopy website, or ask Louis to run the script.
-
-## Waiting on
-1. `gc_data_2026H1.zip` (the minute and daily data)
-2. The new GitHub repo name
-3. A source for 2026 SPY 0-DTE option quotes
-
-## Next when resuming
-- Part 1 (Weeks 1–2: theory memo, simulated recovery test, minute-bar undercount simulation) needs no data and can start right away.
-- Then the Part 2 cleaning notebook once the zip arrives, then Parts 3 and 4, the progress Excel, and the repo push.
+## Open items
+1. 2025 SPY 0-DTE option chains: needed for §3.6, the implied-vol baseline and chart 7.
+2. CBOE VIX file at `data/raw/vix_daily.csv` (the BS-VIX baseline then runs automatically).
+3. Re-pull the 10 missing sessions with `notebooks/week03_01_download_data_colab.ipynb` (Dukascopy refuses Colab's
+   servers; run it on a laptop).
+4. Confirm with Louis: the daily lambda_0 definition, the $0.74 b reference, and which counter production uses.
+5. An empty GitHub repository to push this project to.
