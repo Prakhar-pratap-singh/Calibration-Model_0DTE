@@ -1,0 +1,2 @@
+f72ad91b30b2fb73bbfa6ffdc5167403b3712fdc0e9debfbce6a8573f3531177  438d1dfc-spy_m1_2025_full_year_1.csv
+aeec64c74dcaabeb75da65fdd37afc15304e9b169e19213731111ad79ebe3551  ce9fcc7f-spyususd_d1_2024-10-01_2026-01-02_1.csv
