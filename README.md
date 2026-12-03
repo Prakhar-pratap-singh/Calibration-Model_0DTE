@@ -1,9 +1,5 @@
 # Counting Barrier Crossings: A Calibration and Out-of-Sample Test of the Gamma Capture Model against Black–Scholes on SPY 0-DTE Options
 
-Prakhar Singh · December 2026
-
-[Download the PDF](paper/gamma_capture_spy2025.pdf) · [LaTeX source](paper/gamma_capture_spy2025.tex) · [Text version](paper/PAPER.md)
-
 <p align="center"><img src="paper/pages/page-01.png" width="860" alt="Page 1 of 15 of the paper"></p>
 
 <p align="center"><img src="paper/pages/page-02.png" width="860" alt="Page 2 of 15 of the paper"></p>

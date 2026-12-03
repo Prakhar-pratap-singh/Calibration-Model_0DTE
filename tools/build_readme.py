@@ -195,9 +195,7 @@ def main():
     text_version = f"# {TITLE}\n\nPrakhar Singh · December 2026 · [PDF](gamma_capture_spy2025.pdf)\n\n{paper}"
     open(PAPER_MD, "w", encoding="utf-8").write(text_version)
     pages = render_pages()
-    links = ("[Download the PDF](paper/gamma_capture_spy2025.pdf) · [LaTeX source](paper/gamma_capture_spy2025.tex) · "
-             "[Text version](paper/PAPER.md)")
-    text = f"# {TITLE}\n\nPrakhar Singh · December 2026\n\n{links}\n\n" + pages_block(pages) + "\n"
+    text = f"# {TITLE}\n\n" + pages_block(pages) + "\n"
     open(OUT, "w", encoding="utf-8").write(text)
     print("wrote", OUT, "with", len(pages), "pages, and", PAPER_MD)
 
