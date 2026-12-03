@@ -10,7 +10,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB_PATH = os.path.join(ROOT, "src", "gclib.py")
-REPO_URL = "https://github.com/Prakhar-pratap-singh/gamma-capture-calibration.git"
+REPO_URL = "https://github.com/Prakhar-pratap-singh/calibration-model.git"
 
 
 def library_sources():
@@ -56,7 +56,7 @@ SETUP_PATHS = r'''
 REPO_URL = "__REPO_URL__"
 IN_COLAB = "google.colab" in sys.modules
 if IN_COLAB:
-    ROOT = Path("/content/gamma-capture-calibration")
+    ROOT = Path("/content/calibration-model")
     if not ROOT.exists():
         clone_status = os.system(f"git clone --depth 1 {REPO_URL} {ROOT}")
         print(f"git clone exit code: {clone_status}")
