@@ -1,0 +1,45 @@
+<section id="example" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Theory · worked example</p>
+<h2 class="title">One day worked through: 3 June 2025</h2>
+</div>
+<div class="row4" style="align-items:stretch">
+<div class="card rise" style="flex:1; gap:20px; --i:0">
+<p class="eyebrow">At the open · known before trading</p>
+<img class="formula" src="/_blob/b5f2862c72eb1db6947f2c3ccf4267ea" alt="b equals sigma 21d times C t minus 1 over the square root of lambda zero, equals 0.01036 times 592.71 over the square root of 120, equals 0.560 dollars" style="width:605px; height:77px">
+<img class="formula" src="/_blob/cdd8f488f038cb19ab124a3c6f2323f7" alt="lambda zero t equals yesterday's rate times the squared barrier ratio, equals 41.2 times 0.559 over 0.560 squared, equals 41.0" style="width:676px; height:73px">
+<img class="formula" src="/_blob/16ff26369cecb17b724adbcce8728991" alt="b times the square root of lambda zero t equals 0.560 times the square root of 41.0, equals 3.59 dollars" style="width:533px; height:64px">
+</div>
+<div class="card rise" style="flex:1; gap:20px; --i:1">
+<p class="eyebrow">After the close · what the session did</p>
+<img class="formula" src="/_blob/4ebddbd55ec673b46b5f133a8361772a" alt="N equals 29, 18 up and 11 down, which becomes 30.4 after correction" style="width:734px; height:59px">
+<img class="formula" src="/_blob/79e1683cd708bd51d3b375903c7810dd" alt="sigma gc equals 0.560 times the square root of 30.4 times the square root of 252, over 592.71, equals 8.3 percent" style="width:469px; height:67px">
+<div style="display:flex; align-items:center; gap:20px">
+<img class="formula" src="/_blob/d5ced74b6e7fdff862e999b949ced056" alt="square root of 30.4 over 120 equals 0.50" style="width:318px; height:65px">
+<p class="cap">of the trailing pace (21-day vol was 16.4%)</p>
+</div>
+</div>
+</div>
+<div class="stat" style="gap:16px">
+<p class="eyebrow">The $592 straddle at the open, priced three ways</p>
+<div class="row4">
+<div class="stat rise" style="--i:2"><p class="big">$2.88</p><p class="cap">Gamma Capture daily</p></div>
+<div class="stat rise" style="--i:3"><p class="big-ink">$4.90</p><p class="cap">Black–Scholes, 21-day vol</p></div>
+<div class="stat rise" style="--i:4"><p class="big-ink">$3.21</p><p class="cap">Black–Scholes, prior-day RV</p></div>
+<div class="stat rise" style="--i:5"><p class="big-ink" style="color:#35589c">$4.08</p><p class="cap">Paid at the 16:00 close</p></div>
+</div>
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>Here is the whole model on one day, 3 June 2025.
+
+At the open I know two things: the trailing 21-day volatility, 1.036 percent a day, and yesterday’s close, 592.71. Plug them into the barrier formula and the barrier is 56 cents.
+
+The daily lambda-zero comes from yesterday’s corrected crossing rate, 41.2, rescaled to today’s barrier, so 41.0. That means the model expects a dollar standard deviation of 3.59 for the day. Nothing from today goes into that number.
+
+After the close I count. There were 29 crossings, 18 up and 11 down, which is 30.4 after the minute-bar correction. Put that into the sigma-g-c formula and you get 8.3 percent, against a trailing 16.4 percent. The market was moving at half its usual pace that day.
+
+At the bottom is the at-the-money straddle at the open. Gamma Capture priced it at 2.88. Black–Scholes priced it at 4.90 with 21-day volatility and at 3.21 with yesterday’s realized volatility. It paid 4.08.
+
+On this particular day the 21-day number was actually closest. I picked the day to show the mechanics, not to show a win. The averages over the whole year come later.</aside>
+</section>

@@ -1,0 +1,12 @@
+,value
+sessions priced,236
+OTM option-time points,43896
+A9 DM stat vs BS realized 21d,-2.2867221414643626
+A9 p-value,0.022212046484083422
+GC daily 90% coverage,0.8813559322033898
+A9 pass,True
+DM stat vs BS realized prior day,-1.0703259967505905
+p-value vs prior day,0.2844725966885717
+GC daily straddle mean error ($),-0.10546282084246983
+GC daily straddle MAE ($),2.2080320037565397
+VIX baseline available,False

@@ -1,0 +1,8 @@
+trigger,status,evidence
+sigma_gc cannot recover a known sigma on clean simulated data,not triggered,recovered within 0.92%
+calibrated b on a steep part of the sigma_gc vs b curve,not triggered,median abs. elasticity 0.063
+K_add_c and K_add_p swing wildly session to session,not applicable,fixed at 0 by sponsor instruction
+observed count sits at lambda_0 almost everywhere,not triggered,only 6.2% within +/-10%
+directional counts strongly overdispersed or strongly dependent,TRIGGERED (overdispersion),adjusted dispersion up to 2.65 > 2.0; CE 1.15-1.17 intraday is fine
+pricer cannot beat Black-Scholes with realised volatility,not triggered (vs 21d); tie vs prior-day RV,vs 21d p=0.022; vs prior-day 1-min RV p=0.28
+jump-day sample too small to separate the estimators,not triggered,32 jump days

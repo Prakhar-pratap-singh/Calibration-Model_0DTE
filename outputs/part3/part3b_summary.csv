@@ -1,0 +1,13 @@
+,value
+"worst adjusted dispersion (30/60 min, N+ or N-)",2.6494195629526556
+Crossing Efficiency 30 min,1.1541584208656823
+Crossing Efficiency 60 min,1.1687725173796113
+Crossing Efficiency session,1.4878469579337292
+up share of crossings,0.4983508398031156
+median phi (lag 5),1.0193798449612403
+jump days in sample,32
+A7 GC distortion,-0.06002069691801453
+A7 close-to-close distortion,0.7434966718611151
+A7 Parkinson distortion,-0.011752126242823744
+A7 pass,False
+PIT KS statistic (30 min),0.031296926295468486

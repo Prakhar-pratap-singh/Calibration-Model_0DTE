@@ -1,0 +1,72 @@
+## Using this repository
+
+### Week by week
+
+| Roadmap weeks | Notebook | What it covers |
+|---|---|---|
+| 1–2 (Part 1) | [`week01_02_part1_model_comparison`](notebooks/week01_02_part1_model_comparison.ipynb) | §1.1–1.7: theory, simulated recovery test, both counters, Skellam vs BS, minute-bar undercount, acceptance criteria |
+| 3 (Part 2) | [`week03_01_download_data_colab`](notebooks/week03_01_download_data_colab.ipynb) (`.py` copy alongside) | §2.1–2.2: scripted Dukascopy download (bid and ask), Yahoo daily/VIX, session check, spot check |
+| 3–4 (Part 2) | [`week03_04_part2_data_cleaning`](notebooks/week03_04_part2_data_cleaning.ipynb) | §2.3–2.7: time zone, sessions, gaps, dividends, storage, daily series, jump days, data quality report |
+| 5–6 (Part 3) | [`week05_06_part3_counter_and_b`](notebooks/week05_06_part3_counter_and_b.ipynb) | §3.1–3.3: counter tests, $`b`$ series, $`N`$ against $`\lambda_0`$, $`b`$ sweep, window, anchor, fixed $`b`$ |
+| 7–8 (Part 3) | [`week07_08_part3_skellam_and_benchmarks`](notebooks/week07_08_part3_skellam_and_benchmarks.ipynb) | §3.4–3.5: directional counts, Poisson and independence, $`\varphi`$, $`x_{net}`$ fit, estimator benchmark |
+| 9–10 (Part 3) | [`week09_10_part3_pricing`](notebooks/week09_10_part3_pricing.ipynb) | §3.6 status, §3.7 pricing test against both BS baselines |
+| 11–12 (Part 4) | [`week11_12_part4_findings`](notebooks/week11_12_part4_findings.ipynb) | §4.1–4.5: scorecard, falsification, ten questions, charts, next steps |
+
+### Running it
+
+**Google Colab.** Open any notebook from GitHub (File → Open notebook → GitHub) and run all. The setup cell clones
+this repository, data included, into `/content/Calibration-Model_0DTE`. If the repository is private, upload a zip of it to
+Colab and unzip it to `/content/Calibration-Model_0DTE` first. The notebooks are self-contained: every function they use is
+defined in its own cell.
+
+**VS Code, PyCharm or Jupyter on a laptop.**
+```bash
+git clone https://github.com/Prakhar-pratap-singh/Calibration-Model_0DTE.git
+cd Calibration-Model_0DTE
+pip install -r requirements.txt
+pytest -q tests/                      # 22 unit tests, including the four roadmap 3.2 hand cases
+jupyter notebook notebooks/           # or open the notebooks in VS Code or PyCharm and run them in order
+```
+Run the notebooks in week order, because each one reads what the previous ones saved. Every notebook already has
+its outputs saved, so you can read them without running anything.
+
+**Rebuilding.** All functions live in one place, `src/gclib.py`. The download notebook's code lives in its builder,
+`tools/nbspec/week03_01_download.py`. The notebooks are generated from `src/gclib.py` by `tools/nbspec/*.py` and
+executed with `tools/run_notebook.py`. The other builders regenerate the report, the workbook, the paper's figures,
+the slide charts and this README:
+```bash
+for spec in tools/nbspec/week*.py; do python "$spec"; done
+python tools/check_coding_rules.py notebooks/*.ipynb src/gclib.py    # one function per cell, no nested calls
+for nb in notebooks/week0[1-9]*part*.ipynb notebooks/week1*.ipynb; do python tools/run_notebook.py "$nb"; done
+python tools/build_report.py && python tools/build_progress_workbook.py
+python paper/make_figures.py && (cd paper && pdflatex gamma_capture_spy2025.tex && pdflatex gamma_capture_spy2025.tex)
+python slides/make_slide_figures.py
+python tools/build_readme.py                                          # needs pandoc
+```
+
+### Repository map
+
+```
+data/raw/            the Dukascopy exports exactly as received (gzip), SHA-256 of the uploads, second-source closes
+data/processed/      clean minute store by month, sessions_2025.csv, daily_inputs.csv, crossings_2025.csv, jump_days.csv
+docs/                acceptance criteria (Part 1), Part 1 memo, data quality report (Part 2), README parts
+notebooks/           one notebook per roadmap stage, outputs saved
+outputs/part1-3/     every table the notebooks produce; outputs/figures/ every chart
+paper/               the paper: PDF, LaTeX source, figures and the script that draws them
+report/REPORT.md     the Part 4 report
+progress/            GC_Project_Progress.xlsx, the roadmap week by week with status and results
+slides/              10-slide deck: slide source with speaker notes, chart and formula images, chart script
+src/gclib.py         all functions (counters, calendar, cleaning, estimators, Skellam and BS pricers, statistics)
+tests/               pytest suite
+tools/               notebook builder and runner, coding-rules check, report, workbook and README builders
+```
+
+### Data notes
+
+* **Source:** Dukascopy `spyususd` CFD, 1-minute, **bid only** (the export has no ask or mid). It covers 240 of 250
+  NYSE sessions. The missing 10 are 15 January and the last trading day of nine months, lost to the downloader's
+  exclusive end date. `week03_01` fixes this, so re-run it to fill the gaps. Dukascopy refuses Colab's servers, so run
+  the download on a laptop.
+* **Not available:** 2025 SPY option chains and VIX, so §3.6 and the implied-vol baseline are untested. Put CBOE's
+  `VIX_History.csv` at `data/raw/vix_daily.csv` and the pricing notebook adds a BS-VIX baseline automatically.
+* Processed tables are Parquet when `pyarrow` is installed (Colab) and gzip CSV otherwise.
