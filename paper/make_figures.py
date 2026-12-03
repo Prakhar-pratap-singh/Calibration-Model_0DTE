@@ -174,12 +174,12 @@ axes[0].scatter(jumps.index, year.loc[jumps.index, "close"], s=10, color=RED, zo
 axes[0].set_ylabel("SPY close, bid (USD)")
 axes[0].legend(loc="lower right")
 panel(axes[0], "a", "SPY 2025 and the 35 jump days")
-axes[1].plot(sessions.index, sessions["rv5_annual"] * 100, color=LIGHT, lw=0.8, label="daily 5-minute realised vol")
+axes[1].plot(sessions.index, sessions["rv5_annual"] * 100, color=LIGHT, lw=0.8, label="daily 5-minute realized vol")
 axes[1].plot(sessions.index, sessions["rv5_annual"].rolling(21, min_periods=10).mean() * 100, color=BLUE,
              label="its 21-session mean")
 axes[1].plot(sessions.index, sessions["sigma_21d_annual"] * 100, color=RED, ls="--",
              label=r"trailing 21-day close-to-close $\sigma_{21d}$")
-axes[1].set_ylabel("annualised vol (%)")
+axes[1].set_ylabel("annualized vol (%)")
 axes[1].set_ylim(0, 105)
 axes[1].legend(ncol=3, loc="upper right")
 panel(axes[1], "b", "volatility profile")
@@ -363,7 +363,7 @@ for date in sessions.index[sessions["jump_day"].astype(bool)]:
 axes[0].plot(roll.index, roll["close-to-close"], color=RED, lw=0.9, label="close-to-close")
 axes[0].plot(roll.index, roll["Parkinson"], color=GREEN, lw=0.9, label="Parkinson")
 axes[0].plot(roll.index, roll["GC corrected"], color=BLUE, lw=1.3, label=r"$\sigma_{gc}$ (corrected)")
-axes[0].set_ylabel("annualised vol, 5-session window (%)")
+axes[0].set_ylabel("annualized vol, 5-session window (%)")
 axes[0].legend(loc="upper right")
 panel(axes[0], "a", "three estimators, jump days shaded")
 names = ["GC corrected", "GC raw", "RV 1-min", "RV 5-min", "bipower 5-min", "Parkinson"]
@@ -424,7 +424,7 @@ otm["bucket"] = np.where(otm["otm_type"] == "put", "P ", "C ") + otm["dist"]
 border = [f"P {l}" for l in blabels[::-1]] + [f"C {l}" for l in blabels]
 models = ["GC daily", "BS realized prior day", "BS realized 21d"]
 mcolor = {"GC daily": BLUE, "BS realized prior day": ORANGE, "BS realized 21d": RED}
-mname = {"GC daily": r"GC daily $\lambda_{0,t}$", "BS realized prior day": "BS, prior-day 1-min RV", "BS realized 21d": "BS, 21-day close-to-close"}
+mname = {"GC daily": r"GC daily $\lambda_{0,t}$", "BS realized prior day": "BS, prior-day RV", "BS realized 21d": "BS, 21-day RV"}
 for m in models:
     otm[f"err::{m}"] = otm[f"otm::{m}"] - otm["otm_payoff"]
 ecols = [f"err::{m}" for m in models]
