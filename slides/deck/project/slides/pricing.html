@@ -1,0 +1,28 @@
+<section id="pricing" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Part 3 · 0-DTE pricing</p>
+<h2 class="title">0-DTE pricing against Black–Scholes</h2>
+</div>
+<div class="cols">
+<div class="col" style="width:1040px; gap:16px">
+<img class="chart" src="/_blob/40e25dfd7a92a6dc027ace8a4f5ea15f" alt="Horizontal bar chart of mean session MSE against the realized 16:00 payoff. GC oracle 2.21 (uses the future), GC daily 2.39, Black-Scholes prior-day RV 2.47, GC pinned at 120 2.92, Black-Scholes 21-day RV 2.92." style="width:1040px; height:510px">
+<p class="cap">236 sessions × 6 pricing times × 31 strikes: 43,896 out-of-the-money prices per model, scored against the realized 16:00 payoff.</p>
+</div>
+<div class="stack" style="flex:1; gap:32px">
+<div class="stat rise" style="--i:0"><p class="big">−18%</p><p class="cap">session MSE against Black–Scholes with 21-day vol (DM −2.29, p = 0.022)</p></div>
+<div class="stat rise" style="--i:1"><p class="big-ink">Tie</p><p class="cap">with Black–Scholes fed the prior day’s 1-minute RV (2.39 vs 2.47, p = 0.28)</p></div>
+<div class="stat rise" style="--i:2"><p class="big">88.1%</p><p class="cap">of 16:00 closes inside the 90% interval set at 09:30</p></div>
+</div>
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>Now the pricing test. There were no 2025 option chains, so I scored every model against the realized payoff at the 4 p.m. close, the same yardstick Louis uses. That is 236 sessions, six pricing times and 31 strikes, about 44,000 out-of-the-money prices per model.
+
+Gamma Capture daily, with Louis’s flat lambda-zero, has a session mean squared error of 2.39, against 2.92 for Black–Scholes with 21-day volatility. That is 18 percent lower, and the Diebold–Mariano test gives p equals 0.022, so it passes criterion A9. Its 90 percent interval for the close, set at the open, contained the close 88 percent of the time.
+
+Two things keep me honest here. First, Gamma Capture pinned at 120 prices exactly like Black–Scholes with 21-day volatility, 2.92 against 2.92. So the Skellam shape adds almost nothing at these intensities. The gain comes from the daily lambda, which measures the session itself and leaves out the overnight piece that inflates the 21-day number.
+
+Second, against Black–Scholes fed yesterday’s one-minute realized volatility, the result is a tie: 2.39 against 2.47, p equals 0.28. Counting crossings and summing squared returns from the same session price same-day options about equally well.
+
+The hatched oracle bar uses the same day’s count, so it shows the ceiling, not a usable model.</aside>
+</section>

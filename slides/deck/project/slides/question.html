@@ -1,0 +1,56 @@
+<section id="question" class="cream" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Overview</p>
+<h2 class="title">The question and the roadmap</h2>
+</div>
+<div class="cols">
+<div class="col" style="flex:1; gap:32px">
+<p class="lead">Black–Scholes needs a volatility nobody observes. Gamma Capture counts barrier crossings instead.</p>
+<div class="row4">
+<div class="card rise" style="flex:1; --i:0">
+<img class="formula" src="/_blob/3f78a21af5df9106aa4e4f420c8a4a75" alt="lambda equals sigma squared over b squared" style="width:173px; height:116px">
+<p class="cap">Rate in barrier units</p>
+</div>
+<div class="card rise" style="flex:1; --i:1">
+<img class="formula" src="/_blob/c2d17278fee5a5bd551a237ff479dbad" alt="sigma gc equals b times the square root of N over t times the square root of 252, divided by S" style="width:425px; height:112px">
+<p class="cap">Crossing volatility from the count N</p>
+</div>
+</div>
+<div class="card-gold rise" style="--i:2">
+<p class="eyebrow">Sponsor instruction for this test</p>
+<img class="formula" src="/_blob/710ed933682302b6f8b205b548e5c5d0" alt="lambda of K equals lambda zero plus K add plus n phi, which becomes lambda of K equals lambda zero t" style="width:731px; height:60px">
+<p class="cap">K_add = 0 and the φ term = 0: one daily intensity at every strike.</p>
+</div>
+</div>
+<div class="col" style="width:580px; gap:16px">
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:1">
+<p class="eyebrow">Weeks 1–2 · Part 1</p>
+<p class="body" style="color:#1a120c">Theory and simulation</p>
+</div>
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:2">
+<p class="eyebrow">Weeks 3–4 · Part 2</p>
+<p class="body" style="color:#1a120c">Data: SPY one-minute bars, 2025</p>
+</div>
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:3">
+<p class="eyebrow">Weeks 5–10 · Part 3</p>
+<p class="body" style="color:#1a120c">Calibration, assumptions, pricing</p>
+</div>
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:4">
+<p class="eyebrow">Weeks 11–12 · Part 4</p>
+<p class="body" style="color:#1a120c">Findings and scorecard</p>
+</div>
+<p class="cap">Eleven acceptance criteria were fixed before any SPY data was used.</p>
+</div>
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>Let me start with the problem. Black–Scholes needs one number we can’t observe: volatility. In practice we back it out of option prices, the same prices the model is supposed to explain.
+
+Gamma Capture removes that circularity. It counts crossings of barriers b dollars apart. The bridge between the two worlds is lambda equals sigma squared over b squared: the crossing rate is volatility measured in barrier units. Turn that around and you get sigma-g-c, the crossing volatility, straight from the count N.
+
+On the right is the roadmap Louis gave me: four parts over twelve weeks. Theory and simulation, then data, then calibration, assumption tests and pricing, and finally the findings.
+
+Two rules shaped how I worked. First, I wrote eleven acceptance criteria and committed them before running anything on SPY, so I couldn’t move the goalposts afterwards. Second, wherever the roadmap offered two choices, I ran both and reported the difference.
+
+And one instruction from Louis matters for everything that follows: set K-add and the phi term to zero. Then lambda of K is just lambda-zero, recalculated every day. So this is a test of the level of the crossing intensity, not of the skew terms.</aside>
+</section>

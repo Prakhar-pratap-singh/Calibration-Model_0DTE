@@ -1,0 +1,29 @@
+<section id="calibration" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Parts 2–3 · Data and calibration</p>
+<h2 class="title">Calibration through 2025</h2>
+</div>
+<div class="cols">
+<div class="col" style="width:1060px; gap:16px">
+<img class="chart" src="/_blob/631c9258cdcb7fd01dba525c083995f3" alt="Line chart, log scale: corrected crossings per SPY session in 2025 and their 21-session median, against the pinned 120 and a dotted line at 72. The median sits near 60 to 70 most of the year and falls to between 15 and 30 after the April shock." style="width:1060px; height:500px">
+<p class="cap">Corrected crossings per session on the barrier set each morning, b = σ21d · C ÷ √120 (median $0.48, range $0.22 to $1.57).</p>
+</div>
+<div class="stack" style="flex:1; gap:28px">
+<div class="stat rise" style="--i:0"><p class="big">240</p><p class="cap">sessions and 93,060 one-minute bars of SPY</p></div>
+<div class="stat rise" style="--i:1"><p class="big">0.52</p><p class="cap">median session’s count as a share of 120</p></div>
+<div class="stat rise" style="--i:2"><p class="big">40%</p><p class="cap">of 2025 close-to-close variance was overnight</p></div>
+<div class="stat rise" style="--i:3"><p class="big">0.63</p><p class="cap">rank correlation of N ÷ 120 with the next session’s volatility surprise</p></div>
+</div>
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>Now the real data: 240 SPY sessions in 2025, about 93,000 one-minute bars, and a year with a violent April.
+
+The chart shows corrected crossings per session against the pinned value of 120. If the barrier is calibrated right, the count should sit near 120. It doesn’t: the median session is at 0.52 of 120.
+
+I found two reasons. First, 40 percent of SPY’s close-to-close variance in 2025 happened overnight. The barrier is set from close-to-close volatility, but the counter only sees the trading session, so even a perfect count would average about 72. That is the dotted line. Second, the 21-day window lags a change of regime. After April, trailing volatility stayed high for weeks while the market calmed down, so the counts fell to between 5 and 30 a day.
+
+The important part is that the gap from 120 is information, not noise. Log of N over 120 has a rank correlation of 0.63 with the next session’s volatility relative to the trailing estimate. And measured against each session’s own realized variance, the count lines up almost exactly.
+
+So the counter measures intraday variance correctly; the shortfall comes from the calibration input. If I could change one thing in the calibration, it would be that overnight piece.</aside>
+</section>

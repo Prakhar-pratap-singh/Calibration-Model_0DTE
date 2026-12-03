@@ -1,0 +1,30 @@
+<section id="counter" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Part 1 · Simulation</p>
+<h2 class="title">Which counter the theory describes</h2>
+</div>
+<div class="cols">
+<div class="col" style="width:820px; gap:48px">
+<table class="tbl">
+<tr><th style="width:44%">Simulation test</th><th style="width:28%">Re-centering counter</th><th style="width:28%">Rung counter (roadmap code)</th></tr>
+<tr><td>Halving b multiplies the count by</td><td>3.97–3.99 (theory 4)</td><td>2.0</td></tr>
+<tr><td>Count ÷ theory, 1-second sampling</td><td>0.94</td><td>12.0</td></tr>
+<tr><td>Crossing vol ÷ input, 1-minute closes</td><td>Within 1% after correction</td><td>0.48 to 2.44</td></tr>
+</table>
+<div class="row4">
+<div class="stat rise" style="--i:0"><p class="big">0.92%</p><p class="cap">largest recovery error with the exact count</p></div>
+<div class="stat rise" style="--i:1"><p class="big">92%</p><p class="cap">of crossings seen by high-low bars at ρ = 0.555</p></div>
+</div>
+</div>
+<img class="chart" src="/_blob/5541adbbc29e5bd0eea3fb466084b469" alt="Line chart: share of true crossings seen on one-minute bars against rho, for high-low bracketing and closes only. All 25 simulation cells sit on one curve per rule. At SPY's operating point rho 0.555, high-low sees about 92 percent and closes about 61 percent." style="width:780px; height:556px">
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>The first real finding came out of the simulation, and it was about the counter itself.
+
+The bridge lambda equals sigma squared over b squared comes from a first-exit argument. After the price touches a level, the next crossing is one barrier up or one barrier down, and the band re-centers on the new level. I call that the re-centering counter. The roadmap’s code counts every change of rung instead, with no memory of the last level.
+
+The table shows they are different objects. Halve b and the re-centering count quadruples, exactly as the theory says; the rung count only doubles. On one-second data the rung counter comes out twelve times the theory. With the right counter, sigma-g-c recovers a known volatility within 0.92 percent.
+
+The chart is the second issue. One-minute bars hide crossings that reverse inside the bar. The key result is that all 25 simulation cells fall on one curve of rho, which is one-minute volatility divided by the barrier. Our calibration pins rho at 0.555. There, high-low bars see 92 percent of the crossings and closes alone only 61 percent. So the undercount is a single curve, and it can be corrected. On fresh simulated sessions the corrected estimate is within 0.2 percent.</aside>
+</section>
