@@ -1,7 +1,7 @@
 """Build README.md and paper/PAPER.md from the paper.
 
-README.md is a short project front page, then the paper shown page by page as it appears in the PDF, then the
-repository guide. paper/PAPER.md is a searchable text version of the same paper, converted from the LaTeX source.
+README.md is the paper alone: its title, then every page as it appears in the PDF. paper/PAPER.md is a searchable
+text version of the same paper, converted from the LaTeX source. How to run the code is in docs/using_this_repository.md.
 Both come from paper/gamma_capture_spy2025.tex and its compiled PDF, so neither can drift from the paper.
 Run from the repository root after compiling the PDF:  python tools/build_readme.py   (needs pandoc and pdftocairo)
 """
@@ -17,8 +17,6 @@ TEX = os.path.join(ROOT, "paper", "gamma_capture_spy2025.tex")
 PDF = os.path.join(ROOT, "paper", "gamma_capture_spy2025.pdf")
 PAGES = os.path.join(ROOT, "paper", "pages")
 FILTER = os.path.join(ROOT, "tools", "gh_math.lua")
-HEADER = os.path.join(ROOT, "docs", "readme_header.md")
-GUIDE = os.path.join(ROOT, "docs", "readme_repository_guide.md")
 OUT = os.path.join(ROOT, "README.md")
 PAPER_MD = os.path.join(ROOT, "paper", "PAPER.md")
 TITLE = ("Counting Barrier Crossings: A Calibration and Out-of-Sample Test of the Gamma Capture Model against "
@@ -197,9 +195,9 @@ def main():
     text_version = f"# {TITLE}\n\nPrakhar Singh · December 2026 · [PDF](gamma_capture_spy2025.pdf)\n\n{paper}"
     open(PAPER_MD, "w", encoding="utf-8").write(text_version)
     pages = render_pages()
-    header = open(HEADER, encoding="utf-8").read().strip()
-    guide = open(GUIDE, encoding="utf-8").read().strip()
-    text = header + "\n\n" + pages_block(pages) + "\n\n---\n\n" + guide + "\n"
+    links = ("[Download the PDF](paper/gamma_capture_spy2025.pdf) · [LaTeX source](paper/gamma_capture_spy2025.tex) · "
+             "[Text version](paper/PAPER.md)")
+    text = f"# {TITLE}\n\nPrakhar Singh · December 2026\n\n{links}\n\n" + pages_block(pages) + "\n"
     open(OUT, "w", encoding="utf-8").write(text)
     print("wrote", OUT, "with", len(pages), "pages, and", PAPER_MD)
 

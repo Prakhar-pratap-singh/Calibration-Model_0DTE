@@ -1,18 +1,18 @@
-## Using this repository
+# Using this repository
 
-### Week by week
+## Week by week
 
 | Roadmap weeks | Notebook | What it covers |
 |---|---|---|
-| 1–2 (Part 1) | [`week01_02_part1_model_comparison`](notebooks/week01_02_part1_model_comparison.ipynb) | §1.1–1.7: theory, simulated recovery test, both counters, Skellam vs BS, minute-bar undercount, acceptance criteria |
-| 3 (Part 2) | [`week03_01_download_data_colab`](notebooks/week03_01_download_data_colab.ipynb) (`.py` copy alongside) | §2.1–2.2: scripted Dukascopy download (bid and ask), Yahoo daily/VIX, session check, spot check |
-| 3–4 (Part 2) | [`week03_04_part2_data_cleaning`](notebooks/week03_04_part2_data_cleaning.ipynb) | §2.3–2.7: time zone, sessions, gaps, dividends, storage, daily series, jump days, data quality report |
-| 5–6 (Part 3) | [`week05_06_part3_counter_and_b`](notebooks/week05_06_part3_counter_and_b.ipynb) | §3.1–3.3: counter tests, $`b`$ series, $`N`$ against $`\lambda_0`$, $`b`$ sweep, window, anchor, fixed $`b`$ |
-| 7–8 (Part 3) | [`week07_08_part3_skellam_and_benchmarks`](notebooks/week07_08_part3_skellam_and_benchmarks.ipynb) | §3.4–3.5: directional counts, Poisson and independence, $`\varphi`$, $`x_{net}`$ fit, estimator benchmark |
-| 9–10 (Part 3) | [`week09_10_part3_pricing`](notebooks/week09_10_part3_pricing.ipynb) | §3.6 status, §3.7 pricing test against both BS baselines |
-| 11–12 (Part 4) | [`week11_12_part4_findings`](notebooks/week11_12_part4_findings.ipynb) | §4.1–4.5: scorecard, falsification, ten questions, charts, next steps |
+| 1–2 (Part 1) | [`week01_02_part1_model_comparison`](../notebooks/week01_02_part1_model_comparison.ipynb) | §1.1–1.7: theory, simulated recovery test, both counters, Skellam vs BS, minute-bar undercount, acceptance criteria |
+| 3 (Part 2) | [`week03_01_download_data_colab`](../notebooks/week03_01_download_data_colab.ipynb) (`.py` copy alongside) | §2.1–2.2: scripted Dukascopy download (bid and ask), Yahoo daily/VIX, session check, spot check |
+| 3–4 (Part 2) | [`week03_04_part2_data_cleaning`](../notebooks/week03_04_part2_data_cleaning.ipynb) | §2.3–2.7: time zone, sessions, gaps, dividends, storage, daily series, jump days, data quality report |
+| 5–6 (Part 3) | [`week05_06_part3_counter_and_b`](../notebooks/week05_06_part3_counter_and_b.ipynb) | §3.1–3.3: counter tests, $`b`$ series, $`N`$ against $`\lambda_0`$, $`b`$ sweep, window, anchor, fixed $`b`$ |
+| 7–8 (Part 3) | [`week07_08_part3_skellam_and_benchmarks`](../notebooks/week07_08_part3_skellam_and_benchmarks.ipynb) | §3.4–3.5: directional counts, Poisson and independence, $`\varphi`$, $`x_{net}`$ fit, estimator benchmark |
+| 9–10 (Part 3) | [`week09_10_part3_pricing`](../notebooks/week09_10_part3_pricing.ipynb) | §3.6 status, §3.7 pricing test against both BS baselines |
+| 11–12 (Part 4) | [`week11_12_part4_findings`](../notebooks/week11_12_part4_findings.ipynb) | §4.1–4.5: scorecard, falsification, ten questions, charts, next steps |
 
-### Running it
+## Running it
 
 **Google Colab.** Open any notebook from GitHub (File → Open notebook → GitHub) and run all. The setup cell clones
 this repository, data included, into `/content/Calibration-Model_0DTE`. If the repository is private, upload a zip of it to
@@ -44,12 +44,12 @@ python slides/make_slide_figures.py
 python tools/build_readme.py                                          # needs pandoc
 ```
 
-### Repository map
+## Repository map
 
 ```
 data/raw/            the Dukascopy exports exactly as received (gzip), SHA-256 of the uploads, second-source closes
 data/processed/      clean minute store by month, sessions_2025.csv, daily_inputs.csv, crossings_2025.csv, jump_days.csv
-docs/                acceptance criteria (Part 1), Part 1 memo, data quality report (Part 2), README parts
+docs/                acceptance criteria (Part 1), Part 1 memo, data quality report (Part 2), this guide
 notebooks/           one notebook per roadmap stage, outputs saved
 outputs/part1-3/     every table the notebooks produce; outputs/figures/ every chart
 paper/               the paper: PDF, LaTeX source, figures and the script that draws them
@@ -61,7 +61,7 @@ tests/               pytest suite
 tools/               notebook builder and runner, coding-rules check, report, workbook and README builders
 ```
 
-### Data notes
+## Data notes
 
 * **Source:** Dukascopy `spyususd` CFD, 1-minute, **bid only** (the export has no ask or mid). It covers 240 of 250
   NYSE sessions. The missing 10 are 15 January and the last trading day of nine months, lost to the downloader's
