@@ -30,7 +30,7 @@
 \newcommand{\E}{\mathbb{E}}
 
 \title{\vspace{-1.2cm}\textbf{Counting Barrier Crossings: A Calibration and Out-of-Sample Test of the Gamma Capture Model against Black--Scholes on SPY 0-DTE Options}}
-\author{Prakhar Singh\thanks{M.S.\ in Financial Engineering candidate, Lehigh University. Email: \texttt{prs624@lehigh.edu}. This study carries out the sponsor's \emph{Three Month Plan to Test Gamma Capture} (Lehigh MFE, Fall 2026). I thank Louis Pellathy, founder of Gamma Capture, for sponsoring the project, for the roadmap and for the model itself. All errors are mine. Code, data and every number in this paper are in the project repository \texttt{gamma-capture-calibration}.}\\[2pt]
+\author{Prakhar Singh\\[2pt]
 \small Lehigh University, M.S.\ in Financial Engineering}
 \date{December 2026}
 
@@ -390,34 +390,6 @@ Counting barrier crossings works as a volatility measure when the counter matche
 \end{thebibliography}
 
 \appendix
-\section{Calibrated parameters across the 240 sessions}
-
-Table~\ref{tab:params} summarises every calibrated quantity. Each figure is computed from the inputs shown beside it in the repository's per-session tables, as the roadmap requires. Three rows are worth reading together. The raw re-centering count has a median of 59 on high-low bars and 39 on closes, and the correction brings the two rules to within 8\% of each other. The rung counter's median of 112 on closes is the figure that sits near the pin. And the intensity the pricer used, $\lambda_{0,t}$, has a median of 63 and a 5th-to-95th percentile range of 15 to 246: a sixteen-fold range within one year, which is the variation a single pinned $\lz$ cannot follow.
-
-\begin{table}[h]
-\centering\small
-\caption{Distribution of the calibrated parameters and estimators, SPY 2025.}
-\label{tab:params}
-\begin{tabular}{@{}lrrrrrr@{}}
-\toprule
-Quantity & Mean & 5\% & Median & 95\% & Min & Max \\
-\midrule
-$b_t$ (\$) & 0.55 & 0.27 & 0.48 & 1.41 & 0.22 & 1.57 \\
-$\sigma_{21d}$, close-to-close (\% per year) & 15.8 & 7.0 & 13.2 & 46.2 & 5.7 & 48.4 \\
-$N$, re-centering, high-low (raw) & 82.1 & 13 & 59 & 241 & 5 & 800 \\
-$N$, re-centering, closes (raw) & 49.3 & 9 & 39 & 130 & 5 & 357 \\
-$N$, rung counter, closes (roadmap code) & 124.9 & 53 & 112 & 247 & 26 & 506 \\
-Crossing rate, corrected (per session-day) & 91.6 & 14.3 & 62.9 & 274.1 & 5.2 & 1142.1 \\
-Observed / expected (rate $/120$) & 0.76 & 0.12 & 0.52 & 2.28 & 0.04 & 9.52 \\
-$\lambda_{0,t}$ used by the pricer & 85.7 & 15.0 & 62.6 & 245.6 & 5.0 & 629.6 \\
-$\varphi=N^+/N^-$, previous five sessions & 1.04 & 0.86 & 1.02 & 1.29 & 0.67 & 1.63 \\
-$\sgc$, corrected (\% per year) & 11.5 & 4.8 & 9.4 & 22.2 & 3.4 & 72.4 \\
-$\sgc$, raw (\% per year) & 11.0 & 4.7 & 9.1 & 20.8 & 3.4 & 64.6 \\
-Five-minute realised volatility (\% per year) & 11.2 & 4.3 & 8.9 & 21.2 & 3.1 & 100.3 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \section{Reproducibility}
 
 The repository holds one notebook per roadmap stage (Weeks 1--2, 3--4, 5--6, 7--8, 9--10 and 11--12), each saved with its outputs, and a single library file from which the notebooks are generated. The notebooks follow the roadmap's coding rules (one function per cell, no nested calls), which a script checks. A suite of 22 unit tests covers the counters, including the roadmap's four hand-built sequences (a monotone run, a single reversal, an oscillation around one level and a gap spanning several levels), the Brownian-bridge counter, put--call parity and the convergence of the Skellam pricer to the Bachelier limit. Simulations use fixed seeds. The figures in this paper are drawn by one script directly from the saved output tables, so the paper cannot drift from the notebooks. The git history records that the acceptance criteria were committed before the data-cleaning notebook was first run.
