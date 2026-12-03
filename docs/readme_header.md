@@ -14,7 +14,7 @@ session's corrected crossing rate, rescaled to today's barrier.
 
 | | |
 |---|---|
-| Paper (PDF) | [`paper/gamma_capture_spy2025.pdf`](paper/gamma_capture_spy2025.pdf), with the LaTeX source and figures in [`paper/`](paper/). The full text is also below. |
+| Paper (PDF) | [`paper/gamma_capture_spy2025.pdf`](paper/gamma_capture_spy2025.pdf), shown page by page below. LaTeX source and figures are in [`paper/`](paper/), and a searchable text version is in [`paper/PAPER.md`](paper/PAPER.md). |
 | Notebooks | [`notebooks/`](notebooks/), weeks 1–12, outputs saved |
 | Results | [`outputs/`](outputs/): every table and chart the notebooks produce |
 | Progress by week | [`progress/GC_Project_Progress.xlsx`](progress/GC_Project_Progress.xlsx) |
@@ -39,4 +39,6 @@ session's corrected crossing rate, rescaled to today's barrier.
 
 **Counting Barrier Crossings: A Calibration and Out-of-Sample Test of the Gamma Capture Model against Black–Scholes on
 SPY 0-DTE Options**
-Prakhar Singh, Lehigh University, M.S. in Financial Engineering, December 2026 · [PDF](paper/gamma_capture_spy2025.pdf)
+Prakhar Singh · December 2026
+
+[Download the PDF](paper/gamma_capture_spy2025.pdf) · [LaTeX source](paper/gamma_capture_spy2025.tex) · [Text version](paper/PAPER.md)

@@ -1,18 +1,28 @@
-"""Build README.md: a short project front page, the full paper converted from LaTeX, then the repository guide.
+"""Build README.md and paper/PAPER.md from the paper.
 
-The paper text comes from paper/gamma_capture_spy2025.tex, so the README cannot drift from the PDF.
-Run from the repository root:  python tools/build_readme.py   (needs pandoc)
+README.md is a short project front page, then the paper shown page by page as it appears in the PDF, then the
+repository guide. paper/PAPER.md is a searchable text version of the same paper, converted from the LaTeX source.
+Both come from paper/gamma_capture_spy2025.tex and its compiled PDF, so neither can drift from the paper.
+Run from the repository root after compiling the PDF:  python tools/build_readme.py   (needs pandoc and pdftocairo)
 """
+import glob
 import os
 import re
 import subprocess
 
+from PIL import Image
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX = os.path.join(ROOT, "paper", "gamma_capture_spy2025.tex")
+PDF = os.path.join(ROOT, "paper", "gamma_capture_spy2025.pdf")
+PAGES = os.path.join(ROOT, "paper", "pages")
 FILTER = os.path.join(ROOT, "tools", "gh_math.lua")
 HEADER = os.path.join(ROOT, "docs", "readme_header.md")
 GUIDE = os.path.join(ROOT, "docs", "readme_repository_guide.md")
 OUT = os.path.join(ROOT, "README.md")
+PAPER_MD = os.path.join(ROOT, "paper", "PAPER.md")
+TITLE = ("Counting Barrier Crossings: A Calibration and Out-of-Sample Test of the Gamma Capture Model against "
+         "Black–Scholes on SPY 0-DTE Options")
 
 
 def citation_keys(tex):
@@ -153,23 +163,45 @@ def latex_to_markdown(tex):
     body = re.sub(r"\\bibitem\[.+?\]\{.+?\}", r"\\item", body)
     body = body.replace("\\end{thebibliography}", "\\end{itemize}")
     source = macros + "\n" + body
-    result = subprocess.run(["pandoc", "-f", "latex", "-t", "gfm", "--wrap=none", "--shift-heading-level-by=2",
+    result = subprocess.run(["pandoc", "-f", "latex", "-t", "gfm", "--wrap=none", "--shift-heading-level-by=1",
                              "--lua-filter", FILTER], input=source, capture_output=True, text=True, check=True)
     markdown = result.stdout
     for n, name in images.items():
-        markdown = markdown.replace(f"FIGTOKEN{n}END", f"![Figure {n}](paper/figures/{name}.png)")
+        markdown = markdown.replace(f"FIGTOKEN{n}END", f"![Figure {n}](figures/{name}.png)")
     markdown = re.sub(r"\n{3,}", "\n\n", markdown)
     return markdown.strip() + "\n"
+
+
+def render_pages():
+    """Render every page of the compiled PDF to a PNG in paper/pages/, palette-compressed to keep the repo small."""
+    os.makedirs(PAGES, exist_ok=True)
+    for old in glob.glob(os.path.join(PAGES, "page-*.png")):
+        os.remove(old)
+    subprocess.run(["pdftocairo", "-png", "-r", "150", PDF, os.path.join(PAGES, "page")], check=True)
+    pages = sorted(glob.glob(os.path.join(PAGES, "page-*.png")))
+    for path in pages:
+        Image.open(path).convert("RGB").quantize(colors=256).save(path, optimize=True)
+    return [os.path.relpath(p, ROOT) for p in pages]
+
+
+def pages_block(pages):
+    lines = []
+    for i, path in enumerate(pages, start=1):
+        lines.append(f'<p align="center"><img src="{path}" width="860" alt="Page {i} of {len(pages)} of the paper"></p>')
+    return "\n\n".join(lines)
 
 
 def main():
     tex = open(TEX, encoding="utf-8").read()
     paper = latex_to_markdown(tex)
+    text_version = f"# {TITLE}\n\nPrakhar Singh · December 2026 · [PDF](gamma_capture_spy2025.pdf)\n\n{paper}"
+    open(PAPER_MD, "w", encoding="utf-8").write(text_version)
+    pages = render_pages()
     header = open(HEADER, encoding="utf-8").read().strip()
     guide = open(GUIDE, encoding="utf-8").read().strip()
-    text = header + "\n\n" + paper + "\n---\n\n" + guide + "\n"
+    text = header + "\n\n" + pages_block(pages) + "\n\n---\n\n" + guide + "\n"
     open(OUT, "w", encoding="utf-8").write(text)
-    print("wrote", OUT, len(text.splitlines()), "lines")
+    print("wrote", OUT, "with", len(pages), "pages, and", PAPER_MD)
 
 
 if __name__ == "__main__":
