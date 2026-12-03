@@ -15,14 +15,14 @@
 ### Running it
 
 **Google Colab.** Open any notebook from GitHub (File → Open notebook → GitHub) and run all. The setup cell clones
-this repository, data included, into `/content/calibration-model`. If the repository is private, upload a zip of it to
-Colab and unzip it to `/content/calibration-model` first. The notebooks are self-contained: every function they use is
+this repository, data included, into `/content/Calibration-Model_0DTE`. If the repository is private, upload a zip of it to
+Colab and unzip it to `/content/Calibration-Model_0DTE` first. The notebooks are self-contained: every function they use is
 defined in its own cell.
 
 **VS Code, PyCharm or Jupyter on a laptop.**
 ```bash
-git clone https://github.com/Prakhar-pratap-singh/calibration-model.git
-cd calibration-model
+git clone https://github.com/Prakhar-pratap-singh/Calibration-Model_0DTE.git
+cd Calibration-Model_0DTE
 pip install -r requirements.txt
 pytest -q tests/                      # 22 unit tests, including the four roadmap 3.2 hand cases
 jupyter notebook notebooks/           # or open the notebooks in VS Code or PyCharm and run them in order

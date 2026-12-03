@@ -18,4 +18,4 @@
 3. Re-pull the 10 missing sessions with `notebooks/week03_01_download_data_colab.ipynb` (Dukascopy refuses Colab's
    servers; run it on a laptop).
 4. Confirm with Louis: the daily lambda_0 definition, the $0.74 b reference, and which counter production uses.
-5. An empty GitHub repository to push this project to.
+5. Repository: https://github.com/Prakhar-pratap-singh/Calibration-Model_0DTE
