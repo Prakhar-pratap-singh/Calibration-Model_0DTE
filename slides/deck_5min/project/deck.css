@@ -67,6 +67,8 @@ section.cover { padding: 120px 128px 220px; gap: 0; justify-content: center; }
 .big { font-family: var(--serif); font-size: 60px; font-weight: 700; line-height: 1; color: var(--red); }
 .big-ink { font-family: var(--serif); font-size: 60px; font-weight: 700; line-height: 1; color: var(--ink); }
 .card-title { font-family: var(--serif); font-size: 36px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.hero { font-family: var(--serif); font-size: 120px; font-weight: 700; line-height: 1; color: var(--red); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 32px; }
 
 /* layout */
 .cols { display: flex; gap: 64px; align-items: flex-start; }

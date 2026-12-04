@@ -5,10 +5,10 @@
   "format": {"v": 1, "shared": ["project/deck.css"]},
   "title": "Gamma Capture · 5-minute talk",
   "cover": "cover",
-  "order": ["cover", "question", "example", "counter", "calibration", "skellam", "forecast", "pricing", "errors", "scorecard", "closing"],
+  "order": ["cover", "reach", "question", "method", "example", "counter", "calibration", "skellam", "forecast", "pricing", "errors", "scorecard", "closing"],
   "sections": {
-    "s1": {"description": "Title, and the question the roadmap set out to answer", "start": "cover"},
-    "s2": {"description": "How the model works, on one day worked through by hand", "start": "example"},
+    "s1": {"description": "Title, why same-day pricing matters, and the question", "start": "cover"},
+    "s2": {"description": "How the test works, and one day worked through by hand", "start": "method"},
     "s3": {"description": "Simulation, data and calibration: does the count measure volatility?", "start": "counter"},
     "s4": {"description": "Assumptions, forecasting and 0-DTE pricing against Black–Scholes", "start": "skellam"},
     "s5": {"description": "Scorecard, next steps and close", "start": "scorecard"}
