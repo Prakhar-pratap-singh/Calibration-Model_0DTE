@@ -1,0 +1,32 @@
+<section id="skellam" data-transition="fade">
+<div class="band"></div>
+<div class="block"></div>
+<div class="head">
+<p class="eyebrow">Part 3 · Skellam assumptions</p>
+<h2 class="title">Testing the Skellam assumptions</h2>
+</div>
+<div class="cols">
+<div class="stack" style="width:700px; gap:24px">
+<div class="card rise" style="--i:0">
+<div class="verdict-row"><h3 class="card-title">Symmetry</h3><p class="tag-ok">Holds</p></div>
+<p class="cap">49.8% of 19,707 crossings were up (binomial p = 0.65).</p>
+</div>
+<div class="card rise" style="--i:1">
+<div class="verdict-row"><h3 class="card-title">Independence</h3><p class="tag-mid">Mostly holds</p></div>
+<p class="cap">Crossing Efficiency 1.15 at 30 min and 1.17 at 60 min, inside the 0.80–1.25 band.</p>
+</div>
+<div class="card rise" style="--i:2">
+<div class="verdict-row"><h3 class="card-title">Poisson dispersion</h3><p class="tag-bad">Fails</p></div>
+<p class="cap">Counts are 1.8–2.6× as variable as Poisson; 99.8% tails are breached twice as often as the model says.</p>
+</div>
+</div>
+<img class="chart" src="/_blob/ee3779bd8c44839a7bf0c3e57f733524" alt="Bar chart: adjusted variance-to-mean ratio of up and down crossing counts. 30-minute windows: up 1.81, down 2.03. 60-minute windows: up 2.32, down 2.65. Poisson is 1 and the falsification line is 2." style="width:900px; height:553px">
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>[About 25 seconds]
+
+The pricer assumes independent Poisson up and down crossings. Symmetry holds, and independence mostly holds. Dispersion fails: the counts are 1.8 to 2.6 times as variable as Poisson, past the line of 2 I set in advance.
+
+Activity comes in bursts, so the tails are fatter than the model allows.</aside>
+</section>

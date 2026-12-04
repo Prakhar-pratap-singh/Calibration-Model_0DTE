@@ -1,0 +1,54 @@
+<section id="question" data-transition="fade">
+<div class="band"></div>
+<div class="block"></div>
+<div class="head">
+<p class="eyebrow">Overview</p>
+<h2 class="title">The question and the roadmap</h2>
+</div>
+<div class="cols">
+<div class="col" style="flex:1; gap:32px">
+<p class="lead">Black–Scholes needs a volatility nobody observes. Gamma Capture counts barrier crossings instead.</p>
+<div class="row4">
+<div class="card rise" style="flex:1; --i:0">
+<img class="formula" src="/_blob/dcae8350fb4b1450921bfda91847b4e1" alt="lambda equals sigma squared over b squared" style="width:173px; height:116px">
+<p class="cap">Rate in barrier units</p>
+</div>
+<div class="card rise" style="flex:1; --i:1">
+<img class="formula" src="/_blob/8cd0ffa9e76bfbe0c9c8772663afa52d" alt="sigma gc equals b times the square root of N over t times the square root of 252, divided by S" style="width:425px; height:112px">
+<p class="cap">Crossing volatility from the count N</p>
+</div>
+</div>
+<div class="card-alt rise" style="--i:2">
+<p class="eyebrow">Sponsor instruction for this test</p>
+<img class="formula" src="/_blob/70a38c182f14da7f40683784916e441e" alt="lambda of K equals lambda zero plus K add plus n phi, which becomes lambda of K equals lambda zero t" style="width:731px; height:51px">
+<p class="cap">K_add = 0 and the φ term = 0: one daily intensity at every strike.</p>
+</div>
+</div>
+<div class="col" style="width:580px; gap:16px">
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:1">
+<p class="eyebrow">Weeks 1–2 · Part 1</p>
+<p class="body-ink">Theory and simulation</p>
+</div>
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:2">
+<p class="eyebrow">Weeks 3–4 · Part 2</p>
+<p class="body-ink">Data: SPY one-minute bars, 2025</p>
+</div>
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:3">
+<p class="eyebrow">Weeks 5–10 · Part 3</p>
+<p class="body-ink">Calibration, assumptions, pricing</p>
+</div>
+<div class="card rise" style="padding:20px 28px; gap:8px; --i:4">
+<p class="eyebrow">Weeks 11–12 · Part 4</p>
+<p class="body-ink">Findings and scorecard</p>
+</div>
+<p class="cap">Eleven acceptance criteria were fixed before any SPY data was used.</p>
+</div>
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>[About 30 seconds]
+
+Black–Scholes needs a volatility we can’t observe, so in practice it is backed out of the very prices it should explain. Gamma Capture counts how often the price crosses barriers b dollars apart, and lambda equals sigma squared over b squared turns that count into volatility.
+
+I followed Louis’s four-part, twelve-week roadmap, and I fixed eleven pass-or-fail criteria before touching any SPY data. Per his instruction, K-add and the phi term are zero, so there is one daily intensity, lambda-zero, at every strike.</aside>
+</section>

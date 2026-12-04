@@ -1,0 +1,30 @@
+<section id="counter" data-transition="fade">
+<div class="band"></div>
+<div class="block"></div>
+<div class="head">
+<p class="eyebrow">Part 1 · Simulation</p>
+<h2 class="title">Which counter the theory describes</h2>
+</div>
+<div class="cols">
+<div class="col" style="width:820px; gap:48px">
+<table class="tbl">
+<tr><th style="width:44%">Simulation test</th><th style="width:28%">Re-centering counter</th><th style="width:28%">Rung counter (roadmap code)</th></tr>
+<tr><td>Halving b multiplies the count by</td><td>3.97–3.99 (theory 4)</td><td>2.0</td></tr>
+<tr><td>Count ÷ theory, 1-second sampling</td><td>0.94</td><td>12.0</td></tr>
+<tr><td>Crossing vol ÷ input, 1-minute closes</td><td>Within 1% after correction</td><td>0.48 to 2.44</td></tr>
+</table>
+<div class="row4">
+<div class="stat rise" style="--i:0"><p class="big">0.92%</p><p class="cap">largest recovery error with the exact count</p></div>
+<div class="stat rise" style="--i:1"><p class="big">92%</p><p class="cap">of crossings seen by high-low bars at ρ = 0.555</p></div>
+</div>
+</div>
+<img class="chart" src="/_blob/2fa43d16c333597a907d3bd863aa510e" alt="Line chart: share of true crossings seen on one-minute bars against rho, for high-low bracketing and closes only. All 25 simulation cells sit on one curve per rule. At SPY's operating point rho 0.555, high-low sees about 92 percent and closes about 61 percent." style="width:780px; height:557px">
+</div>
+<p class="foot">Gamma Capture on SPY 2025 · Prakhar Singh · Lehigh MFE</p>
+<p class="pnum"></p>
+<aside>[About 30 seconds]
+
+First finding: the counter matters. The roadmap’s code counts every rung change, and halving b only doubles that count. The re-centering counter that the theory describes quadruples, as it should, and it recovers a known volatility within 0.92 percent.
+
+One-minute bars miss crossings that reverse inside a bar, but the chart shows the miss follows a single curve of rho, so it can be corrected. At our operating point, high-low bars see 92 percent of crossings.</aside>
+</section>

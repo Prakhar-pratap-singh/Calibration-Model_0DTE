@@ -1,8 +1,10 @@
-"""Charts and formula images for the 10-slide deck, in the Lehigh palette and at slide size.
+"""Charts and formula images for the slide decks, at slide size.
 
 Every chart is drawn from the saved outputs of the study, so the slides use the same numbers as the paper.
-Run from the repository root:  python slides/make_slide_figures.py
-Writes PNG files to slides/figures/. One inch of figure equals 100 px on the 1920 x 1080 slide.
+Run from the repository root:
+    python slides/make_slide_figures.py                    # Lehigh palette, 10-slide deck  -> slides/figures/
+    SLIDE_THEME=gamma python slides/make_slide_figures.py  # Gamma Capture theme, 5-minute deck -> slides/figures_gamma/
+One inch of figure equals 100 px on the 1920 x 1080 slide.
 """
 import os
 import sys
@@ -19,7 +21,8 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-OUT = os.path.join(ROOT, "slides", "figures")
+THEME = os.environ.get("SLIDE_THEME", "lehigh")
+OUT = os.path.join(ROOT, "slides", "figures" if THEME == "lehigh" else "figures_gamma")
 os.makedirs(OUT, exist_ok=True)
 P1 = os.path.join(ROOT, "outputs", "part1")
 P3 = os.path.join(ROOT, "outputs", "part3")
@@ -35,9 +38,19 @@ BS_PRIOR = "#35589c"  # Black-Scholes with the prior session's 1-minute RV
 BS_21 = "#bf8a2a"     # Black-Scholes with 21-day close-to-close vol
 NEUTRAL = "#b3a89d"
 RED = "#ac1d15"
+SHADE = "#efe3d3"     # the April shock band
+ORACLE = "#d9d1c8"    # hatched oracle bar
+MID = "#efece9"       # diverging midpoint
+FONT = "Inter"
+EMPH = "semibold"
+if THEME == "gamma":
+    # Gamma Capture theme: cream page, dark-brown ink, deep red accent (validated on #f4f1e7: all checks pass)
+    SURFACE, INK, INK2, GRID = "#f4f1e7", "#281b11", "#5b4a3d", "#e3ddd0"
+    GC, BS_PRIOR, BS_21, NEUTRAL, RED = "#9e3a32", "#35589c", "#a8792a", "#b5aa9b", "#8a2520"
+    SHADE, ORACLE, MID, FONT, EMPH = "#e9dfcd", "#ddd5c8", "#ece6da", "Carlito", "bold"
 
 plt.rcParams.update({
-    "font.family": "Inter", "mathtext.fontset": "cm",
+    "font.family": FONT, "mathtext.fontset": "cm",
     "font.size": 17, "axes.labelsize": 17, "xtick.labelsize": 16, "ytick.labelsize": 16, "legend.fontsize": 16,
     "axes.edgecolor": NEUTRAL, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
@@ -68,8 +81,8 @@ for column, color, label in [("high_low_ratio", GC, "High-low bracketing"), ("cl
 ax.axvline(0.555, color=INK2, ls=(0, (2, 3)), lw=1.6)
 ax.annotate("SPY operating point\n" + r"$\rho=\sqrt{120/390}=0.555$", xy=(0.555, 0.08), xytext=(0.62, 0.08),
             fontsize=16, color=INK, va="bottom")
-ax.text(1.55, 0.83, "High-low", color=INK, fontsize=16, fontweight="semibold")
-ax.text(0.2, 0.50, "Closes only", color=INK, fontsize=16, fontweight="semibold")
+ax.text(1.55, 0.83, "High-low", color=INK, fontsize=16, fontweight=EMPH)
+ax.text(0.2, 0.50, "Closes only", color=INK, fontsize=16, fontweight=EMPH)
 ax.set_xscale("log")
 ax.set_xticks([0.15, 0.3, 0.555, 1, 2])
 ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
@@ -87,8 +100,8 @@ save(fig, "s04_undercount_rho")
 crossings = pd.read_csv(os.path.join(PROC, "crossings_2025.csv"), index_col="date", parse_dates=True)
 rate = crossings["rate_hl_corrected"]
 fig, ax = plt.subplots(figsize=(10.4, 6.0))
-ax.axvspan(pd.Timestamp("2025-04-01"), pd.Timestamp("2025-05-15"), color="#efe3d3", lw=0)
-ax.text(pd.Timestamp("2025-04-04"), 2300, "April shock", fontsize=16, color=INK, fontweight="semibold")
+ax.axvspan(pd.Timestamp("2025-04-01"), pd.Timestamp("2025-05-15"), color=SHADE, lw=0)
+ax.text(pd.Timestamp("2025-04-04"), 2300, "April shock", fontsize=16, color=INK, fontweight=EMPH)
 ax.plot(rate.index, rate, color=GC, lw=1.2, alpha=0.45, label="Corrected crossings, each session")
 ax.plot(rate.index, rate.rolling(21, min_periods=10).median(), color=GC, lw=3.2, label="21-session median")
 ax.axhline(120, color=BS_PRIOR, lw=2.4, ls=(0, (6, 3)))
@@ -124,7 +137,7 @@ ax.annotate("Poisson = 1", xy=(1.01, 1), xycoords=("axes fraction", "data"), va=
 ax.annotate("Falsification\nline = 2", xy=(1.01, 2), xycoords=("axes fraction", "data"), va="center", fontsize=16,
             color=INK, annotation_clip=False)
 for i, v in enumerate(values):
-    ax.text(i, v - 0.08, f"{v:.2f}", ha="center", va="top", fontsize=18, color="white", fontweight="semibold")
+    ax.text(i, v - 0.08, f"{v:.2f}", ha="center", va="top", fontsize=18, color="white", fontweight=EMPH)
 ax.set_xticks(range(4))
 ax.set_xticklabels(labels)
 ax.set_ylim(0, 3.2)
@@ -145,7 +158,7 @@ fig, ax = plt.subplots(figsize=(10.0, 6.0))
 y = np.arange(len(names))[::-1]
 ax.barh(y, vals, height=0.62, color=[GC] + [NEUTRAL] * 5)
 for yi, v in zip(y, vals):
-    ax.text(v + 0.008, yi, f"{v:.3f}", va="center", fontsize=17, color=INK, fontweight="semibold")
+    ax.text(v + 0.008, yi, f"{v:.3f}", va="center", fontsize=17, color=INK, fontweight=EMPH)
 ax.set_yticks(y)
 ax.set_yticklabels(shown, fontsize=17)
 ax.get_yticklabels()[0].set_color(INK)
@@ -160,7 +173,7 @@ save(fig, "s07_qlike")
 session_mse = pd.read_csv(os.path.join(P3, "pricing_session_mse.csv"), index_col="date", parse_dates=True)
 models = ["GC same-day (oracle)", "GC daily", "BS realized prior day", "GC pinned 120", "BS realized 21d"]
 model_names = ["GC oracle (uses the future)", r"GC daily, $\lambda_{0,t}$", "BS, prior-day RV", "GC pinned, λ = 120", "BS, 21-day RV"]
-colors = ["#d9d1c8", GC, BS_PRIOR, NEUTRAL, BS_21]
+colors = [ORACLE, GC, BS_PRIOR, NEUTRAL, BS_21]
 means = session_mse[models].mean().to_numpy()
 fig, ax = plt.subplots(figsize=(10.0, 6.0))
 y = np.arange(len(models))[::-1]
@@ -169,7 +182,7 @@ bars[0].set_hatch("//")
 bars[0].set_edgecolor(NEUTRAL)
 bars[0].set_linewidth(0)
 for yi, v in zip(y, means):
-    ax.text(v + 0.04, yi, f"{v:.2f}", va="center", fontsize=18, color=INK, fontweight="semibold")
+    ax.text(v + 0.04, yi, f"{v:.2f}", va="center", fontsize=18, color=INK, fontweight=EMPH)
 ax.set_yticks(y)
 ax.set_yticklabels(model_names, fontsize=17)
 ax.set_xlim(0, 3.5)
@@ -192,7 +205,7 @@ rows = [f"Call {l}" for l in blabels[-2::-1]] + [f"Put {l}" for l in blabels[:-1
 cell_err = otm.groupby(["bucket", "time"])["err"].mean().unstack("time")
 cell_pay = otm.groupby(["bucket", "time"])["otm_payoff"].mean().unstack("time")
 rel = (cell_err / cell_pay).where(cell_pay > 0.01).reindex(index=rows, columns=times) * 100
-cmap = LinearSegmentedColormap.from_list("lehigh_div", [BS_PRIOR, "#efece9", RED])
+cmap = LinearSegmentedColormap.from_list("lehigh_div", [BS_PRIOR, MID, RED])
 fig, ax = plt.subplots(figsize=(8.6, 5.9))
 values = rel.to_numpy(dtype=float)
 image = ax.imshow(values, cmap=cmap, norm=TwoSlopeNorm(0, -150, 150), aspect="auto")
@@ -223,18 +236,18 @@ save(fig, "s09_heatmap_gc_daily")
 # Slide 9b: where the pricing gain accrues through the year
 # ---------------------------------------------------------------------------------------------------------------
 fig, ax = plt.subplots(figsize=(7.4, 5.9))
-ax.axvspan(pd.Timestamp("2025-04-01"), pd.Timestamp("2025-05-15"), color="#efe3d3", lw=0)
+ax.axvspan(pd.Timestamp("2025-04-01"), pd.Timestamp("2025-05-15"), color=SHADE, lw=0)
 cum21 = (session_mse["BS realized 21d"] - session_mse["GC daily"]).cumsum()
 cumprior = (session_mse["BS realized prior day"] - session_mse["GC daily"]).cumsum()
 ax.plot(cum21.index, cum21, color=BS_21, lw=3.0)
 ax.plot(cumprior.index, cumprior, color=BS_PRIOR, lw=3.0)
 ax.axhline(0, color=INK2, lw=1.0)
 ax.text(cum21.index[-1], cum21.iloc[-1] + 4, "vs BS, 21-day RV", ha="right", va="bottom", fontsize=16, color=INK,
-        fontweight="semibold")
+        fontweight=EMPH)
 ax.text(cumprior.index[-1], cumprior.iloc[-1] + 4, "vs BS, prior-day RV", ha="right", va="bottom", fontsize=16,
-        color=INK, fontweight="semibold")
+        color=INK, fontweight=EMPH)
 ax.text(pd.Timestamp("2025-05-06"), 60, "April shock", rotation=90, ha="center", va="center", fontsize=16, color=INK,
-        fontweight="semibold")
+        fontweight=EMPH)
 ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b"))
 ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator(bymonth=[1, 3, 5, 7, 9, 11]))
 ax.set_xlim(pd.Timestamp("2025-01-01"), pd.Timestamp("2025-12-31"))
