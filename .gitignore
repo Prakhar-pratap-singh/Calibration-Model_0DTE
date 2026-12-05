@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 gc_data/
+
+# presentation files are kept locally, not in the repository
+slides/

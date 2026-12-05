@@ -32,15 +32,14 @@ its outputs saved, so you can read them without running anything.
 
 **Rebuilding.** All functions live in one place, `src/gclib.py`. The download notebook's code lives in its builder,
 `tools/nbspec/week03_01_download.py`. The notebooks are generated from `src/gclib.py` by `tools/nbspec/*.py` and
-executed with `tools/run_notebook.py`. The other builders regenerate the report, the workbook, the paper's figures,
-the slide charts and this README:
+executed with `tools/run_notebook.py`. The other builders regenerate the report, the workbook, the paper's figures
+and the README:
 ```bash
 for spec in tools/nbspec/week*.py; do python "$spec"; done
 python tools/check_coding_rules.py notebooks/*.ipynb src/gclib.py    # one function per cell, no nested calls
 for nb in notebooks/week0[1-9]*part*.ipynb notebooks/week1*.ipynb; do python tools/run_notebook.py "$nb"; done
 python tools/build_report.py && python tools/build_progress_workbook.py
 python paper/make_figures.py && (cd paper && pdflatex gamma_capture_spy2025.tex && pdflatex gamma_capture_spy2025.tex)
-python slides/make_slide_figures.py
 python tools/build_readme.py                                          # needs pandoc
 ```
 
@@ -55,7 +54,6 @@ outputs/part1-3/     every table the notebooks produce; outputs/figures/ every c
 paper/               the paper: PDF, LaTeX source, figures and the script that draws them
 report/REPORT.md     the Part 4 report
 progress/            GC_Project_Progress.xlsx, the roadmap week by week with status and results
-slides/              10-slide deck: slide source with speaker notes, chart and formula images, chart script
 src/gclib.py         all functions (counters, calendar, cleaning, estimators, Skellam and BS pricers, statistics)
 tests/               pytest suite
 tools/               notebook builder and runner, coding-rules check, report, workbook and README builders
